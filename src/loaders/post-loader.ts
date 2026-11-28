@@ -1,4 +1,4 @@
-import { readdir, readFile } from "node:fs/promises";
+import { readFile } from "node:fs/promises";
 import { glob } from "astro/loaders";
 import { extractFrontmatter } from "astro/markdown";
 
@@ -19,16 +19,6 @@ export function postGlob(options: GlobOptions): ReturnType<typeof glob> {
 		...loader,
 		name: "mizuki-post-glob-loader",
 		async load(context) {
-			if (options.base) {
-				const base = new URL(options.base, context.config.root);
-				const entries = await readdir(base, { withFileTypes: true });
-				if (
-					!entries.some((entry) => entry.isFile() && /\.md$/i.test(entry.name))
-				) {
-					context.store.clear();
-					return;
-				}
-			}
 			await loader.load({
 				...context,
 				parseData: async <TData extends Record<string, unknown>>(

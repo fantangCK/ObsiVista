@@ -6,9 +6,13 @@ import { postGlob } from "./loaders/post-loader";
 
 const postsCollection = defineCollection({
 	loader: postGlob({
-		pattern: "*.md",
-		base: "./published/posts",
-		generateId: ({ entry }) => entry.slice(0, -3),
+		pattern: [
+			"src/content/posts/*.md",
+			"published/posts/*.md",
+			"published-plugin/posts/*.md",
+		],
+		base: "./",
+		generateId: ({ entry }) => entry.split("/").at(-1)?.slice(0, -3) ?? "",
 	}),
 	schema: z.object({
 		title: z.string(),

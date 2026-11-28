@@ -40,14 +40,34 @@ pnpm preview
 
 严格模式在遇到兼容性问题时保留上一次成功生成的快照。去掉 `--strict` 会生成可安全转换的内容，并输出问题列表。检查 `published/` 的变更后提交和推送这一目录，其中包含待公开的文章与附件。
 
-Blog Publisher 1.3.1 使用 `pub-blog: true`，会直接把内容提交到目标仓库。当前站点的发布入口是本地同步命令。Dataview 的输出可先在 Obsidian 中核对，再将公开结果复制为普通 Markdown 表格或列表并同步。
+### 导入 Blog Publisher 1.3.1
 
-## 部署
+将插件的内容发布路径设为 `Blog/`，图片上传路径设为 `Attachments/`，图片 URL 前缀设为 `/img/user/`。从本地导出目录或暂存仓库的检出目录导入。
 
-GitHub Actions 验证并打包静态站点，产物名为 `obsivista-static`。在 GitHub 仓库的 Actions variables 设置 `SITE_URL` 为最终 HTTPS 站点根地址。站点以根路径部署。
+笔记需要 `pub-blog: true`、`title`、`published`（也可用 `publishDate`）。若插件筛选 Frontmatter 字段，保留 `slug`、`title`、`published`、`publishDate`、`publish` 和 `draft`。每篇文章使用一种导入方式，以免重复 slug。
 
-- Cloudflare Pages 或 Vercel 可接入此仓库，将构建命令设为 `pnpm build`，输出目录设为 `dist`，Node 版本设为 22，并配置 `SITE_URL`。
-- 自建服务器可下载 Actions 构建产物，将文件解压后部署至对应网站的文档根目录。
+```sh
+pnpm report --publisher "E:/path/to/export"
+pnpm sync --publisher "E:/path/to/export"
+pnpm build
+```
+
+导入结果写入 `published-plugin/`，可审阅后提交。Dataview 或 DataviewJS 的结果需先在 Obsidian 核对公开范围。Excalidraw 支持同名 PNG，Admonition 支持折叠提示块，Auto Card Link 转为普通外链。
+
+## 自建网站的静态部署
+
+在本地设置 `SITE_URL` 为正式站点的 HTTPS 根地址，然后构建。以下是 Windows PowerShell 示例，请把示例域名换成自己的域名。
+
+```powershell
+pnpm install --frozen-lockfile
+$env:SITE_URL = "https://blog.example.com/"
+pnpm build
+```
+
+运行 `pnpm preview` 可先检查构建结果。将 `dist/` **里面的文件和目录**上传到网站根目录，保留原有目录结构。文章、附件、备案图标、RSS 和 Pagefind 搜索索引都在其中。网站服务器只需提供静态文件，并将目录请求解析到对应的 `index.html`。
+
+GitHub Actions 负责验证测试、类型检查和构建。站点发布由你在自己的服务器上完成。
+
 
 站点名称和 Banner 位于 `src/config/siteConfig.ts`。备案内容位于 `src/FooterConfig.html`。
 
