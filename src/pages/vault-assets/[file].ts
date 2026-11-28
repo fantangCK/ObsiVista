@@ -2,9 +2,11 @@ import { readFile, readdir } from "node:fs/promises";
 import { resolve } from "node:path";
 import type { APIRoute, GetStaticPaths } from "astro";
 
-const roots = ["published/assets", "published-plugin/assets"].map((directory) =>
-	resolve(directory),
-);
+const roots = [
+	"published/assets",
+	"published-plugin/assets",
+	"published-all/assets",
+].map((directory) => resolve(directory));
 const namePattern =
 	/^[a-f0-9]{64}\.(png|jpe?g|webp|avif|gif|mp4|webm|mp3|ogg|pdf|glb)$/;
 const types: Record<string, string> = {

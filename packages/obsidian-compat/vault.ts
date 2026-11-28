@@ -29,6 +29,43 @@ const frontmatterKeys = [
 	"status",
 	"toc",
 ] as const;
+const htmlTags = [
+	"table",
+	"thead",
+	"tbody",
+	"tfoot",
+	"tr",
+	"th",
+	"td",
+	"caption",
+	"ul",
+	"ol",
+	"li",
+	"p",
+	"blockquote",
+	"div",
+	"span",
+	"strong",
+	"em",
+	"b",
+	"i",
+	"s",
+	"u",
+	"sub",
+	"sup",
+	"small",
+	"font",
+	"center",
+	"code",
+	"pre",
+	"br",
+	"hr",
+	"mark",
+	"details",
+	"summary",
+	"a",
+] as const;
+const htmlTagSet = new Set<string>(htmlTags);
 
 type Fields = Record<string, unknown>;
 type Note = { path: string; id: string; fields: Fields; tree: Root };
@@ -36,6 +73,7 @@ type ImportOptions = {
 	publisher?: boolean;
 	imagePrefix?: string;
 	wholeVault?: boolean;
+	allNotes?: boolean;
 };
 type Issue = { code: string; source: string };
 export type Snapshot = {
@@ -58,6 +96,29 @@ function markdown(nodes: RootContent[]) {
 			extensions: [gfmToMarkdown(), mathToMarkdown()],
 		},
 	);
+}
+
+function sanitizeHtmlFragment(
+	value: string,
+	options: sanitizeHtml.IOptions,
+) {
+	const trimmed = value.trim();
+	const closing = /^<\/([a-z][a-z0-9-]*)\s*>$/i.exec(trimmed);
+	if (closing) {
+		const tag = closing[1].toLowerCase();
+		return htmlTagSet.has(tag) ? `</${tag}>` : "";
+	}
+	const opening = /^<([a-z][a-z0-9-]*)(?:\s[^<>]*)?>$/i.exec(trimmed);
+	if (opening) {
+		const tag = opening[1].toLowerCase();
+		if (!htmlTagSet.has(tag)) return "";
+		const safe = sanitizeHtml(`${trimmed}x</${tag}>`, options);
+		const openingEnd = safe.indexOf(">");
+		return safe.toLowerCase().startsWith(`<${tag}`) && openingEnd >= 0
+			? safe.slice(0, openingEnd + 1)
+			: "";
+	}
+	return sanitizeHtml(value, options);
 }
 
 function escapeHtml(value: string) {
@@ -116,12 +177,20 @@ function resolvePath(
 	if (note && !/\.md$/i.test(name)) name += ".md";
 	const fromVault = posix.normalize(name.replace(/^\//, ""));
 	const local = posix.normalize(posix.join(posix.dirname(origin), name));
+	const localOutside = local === ".." || local.startsWith("../");
+	const vaultOutside = fromVault === ".." || fromVault.startsWith("../");
 	if (
-		[fromVault, local].some((path) => forbidden.test(path)) ||
-		local.startsWith("../")
+		forbidden.test(local) ||
+		(!vaultOutside && forbidden.test(fromVault)) ||
+		localOutside
 	)
 		return undefined;
-	for (const key of name.startsWith("/") ? [fromVault] : [local, fromVault]) {
+	const keys = name.startsWith("/")
+		? [fromVault]
+		: vaultOutside
+			? [local]
+			: [local, fromVault];
+	for (const key of keys) {
 		if (candidates.includes(key)) return key;
 	}
 	if (name.includes("/")) {
@@ -215,25 +284,14 @@ export async function readVault(
 		if (!/^[^/\\:.][^/\\:]*$/.test(name) || forbidden.test(name))
 			throw new Error("同步目录必须是 Vault 下的公开一级目录");
 	}
-	const vaultFiles = options.wholeVault ? await scan(root, "") : undefined;
+	const scanWholeVault = options.wholeVault || options.allNotes;
+	const vaultFiles = scanWholeVault ? await scan(root, "") : undefined;
 	const notePaths = (vaultFiles ?? (await scan(root, folder))).filter((path) =>
 		/\.md$/i.test(path),
 	);
 	const assetPaths = (
 		vaultFiles ?? (await scan(root, attachmentFolder))
-	).filter(
-		(path) =>
-			extensions.test(path) &&
-			(!options.wholeVault ||
-				path
-					.split("/")
-					.slice(0, -1)
-					.some(
-						(segment) =>
-							segment === "附件" ||
-							segment.toLowerCase() === attachmentFolder.toLowerCase(),
-					)),
-	);
+	).filter((path) => extensions.test(path));
 	const snapshot: Snapshot = {
 		posts: new Map(),
 		assets: new Map(),
@@ -245,39 +303,63 @@ export async function readVault(
 		snapshot.issues.push({ code, source: note.path });
 	for (const source of notePaths) {
 		const file = join(root, source);
-		if ((await lstat(file)).size > textLimit)
-			throw new Error(`笔记超过大小上限：${source}`);
+		const stats = await lstat(file);
+		if (stats.size > textLimit) throw new Error(`笔记超过大小上限：${source}`);
 		const raw = (await readFile(file, "utf8")).replace(/^\uFEFF/, "");
-		if (!/^---[ \t]*\r?\n/.test(raw)) continue;
-		const { data, content } = matter(raw);
-		if (data["excalidraw-plugin"] !== undefined) continue;
+		const hasFrontmatter = /^---[ \t]*\r?\n/.test(raw);
+		if (!hasFrontmatter && !options.allNotes) continue;
+		const { data, content }: { data: Record<string, unknown>; content: string } = hasFrontmatter
+			? matter(raw)
+			: { data: {}, content: raw };
 		if (
-			(options.publisher
-				? data["pub-blog"] !== true || data.publish === false
-				: data.publish !== true) ||
-			(data.draft !== undefined && data.draft !== false)
+			data["excalidraw-plugin"] !== undefined ||
+			/\.excalidraw\.md$/i.test(source)
 		)
 			continue;
-		if (typeof data.title !== "string" || !data.title.trim())
-			throw new Error(`缺少 title：${source}`);
+		const isPublishable = options.publisher
+			? data["pub-blog"] === true && data.publish !== false
+			: data.publish === true ||
+				(options.allNotes && data.publish === undefined);
+		if (!isPublishable || (data.draft !== undefined && data.draft !== false))
+			continue;
 		const titleId = posix.basename(source).replace(/\.md$/i, "");
-		const id = data.slug ?? slug(titleId);
+		const title =
+			typeof data.title === "string" && data.title.trim()
+				? data.title
+				: options.allNotes
+					? titleId
+					: "";
+		if (!title) throw new Error("缺少 title：".concat(source));
+		const pathHash = createHash("sha256")
+			.update(source)
+			.digest("hex")
+			.slice(0, 12);
+		const generatedSlug =
+			options.allNotes && data.publish !== true
+				? "vault-".concat(pathHash)
+				: slug(titleId);
+		const id = data.slug ?? generatedSlug;
 		if (
 			typeof id !== "string" ||
 			!/^[\p{L}\p{N}][\p{L}\p{N}-]*$/u.test(id) ||
 			ids.has(id.toLowerCase())
 		) {
-			throw new Error(`无效或重复的 slug：${source}`);
+			throw new Error("无效或重复的 slug：".concat(source));
 		}
 		ids.add(id.toLowerCase());
+		const suppliedDate =
+			data.published ??
+			(options.publisher || options.allNotes ? data.publishDate : undefined);
 		const fields: Fields = {
-			title: data.title,
+			title,
 			published: date(
-				data.published ?? (options.publisher ? data.publishDate : undefined),
+				suppliedDate ?? (options.allNotes ? stats.mtime : undefined),
 				source,
 			),
 			draft: false,
 		};
+		if (options.allNotes && source.includes("/"))
+			fields.category = source.split("/", 1)[0];
 		if (data.updated !== undefined) fields.updated = date(data.updated, source);
 		for (const field of frontmatterKeys) {
 			if (data[field] === undefined) continue;
@@ -374,7 +456,11 @@ export async function readVault(
 		chain: string[],
 	): Promise<RootContent[]> {
 		const output: RootContent[] = [];
-		for (const node of nodes) {
+		for (const original of nodes) {
+			const node =
+				original.type === "code" && original.lang
+					? { ...original, lang: original.lang.toLowerCase() }
+					: original;
 			if (node.type === "code" && /^ad-[a-z][a-z-]*$/i.test(node.lang ?? "")) {
 				const lines = node.value.split("\n");
 				let title = "";
@@ -421,65 +507,35 @@ export async function readVault(
 				continue;
 			}
 			if (node.type === "html") {
-				if (options.publisher) {
-					const safe = sanitizeHtml(node.value, {
-						allowedTags: [
-							"table",
-							"thead",
-							"tbody",
-							"tfoot",
-							"tr",
-							"th",
-							"td",
-							"caption",
-							"ul",
-							"ol",
-							"li",
-							"p",
-							"blockquote",
-							"div",
-							"span",
-							"strong",
-							"em",
-							"b",
-							"i",
-							"s",
-							"code",
-							"pre",
-							"br",
-							"hr",
-							"mark",
-							"details",
-							"summary",
-							"a",
-						],
-						allowedAttributes: {
-							a: ["href"],
-							th: ["scope"],
-							details: ["open"],
+			const safe = sanitizeHtmlFragment(node.value, {
+				allowedTags: [...htmlTags],
+				allowedAttributes: {
+					a: ["href"],
+					th: ["scope"],
+					details: ["open"],
+					font: ["color"],
+				},
+				allowedSchemes: ["https", "http", "mailto"],
+				allowProtocolRelative: false,
+				transformTags: {
+					a: (tagName, attributes): sanitizeHtml.Tag => {
+						const url = attributes.href ?? "";
+						const linked = url.startsWith("/")
+							? targetNote(url.split("#", 1)[0], note)
+							: undefined;
+						return {
+							tagName,
+							attribs: linked
+								? { href: href(linked, url.split("#", 2)[1] ?? "") }
+								: external(url)
+									? { href: url }
+									: {},
+						};
 						},
-						allowedSchemes: ["https", "http", "mailto"],
-						allowProtocolRelative: false,
-						transformTags: {
-							a: (tagName, attributes): sanitizeHtml.Tag => {
-								const url = attributes.href ?? "";
-								const linked = url.startsWith("/")
-									? targetNote(url.split("#", 1)[0], note)
-									: undefined;
-								return {
-									tagName,
-									attribs: linked
-										? { href: href(linked, url.split("#", 2)[1] ?? "") }
-										: external(url)
-											? { href: url }
-											: {},
-								};
-							},
-						},
-					});
-					if (safe.trim()) output.push({ type: "html", value: safe });
-					if (safe !== node.value) issue("export-html-filtered", note);
-				} else issue("raw-html-removed", note);
+				},
+			});
+			if (safe.trim()) output.push({ type: "html", value: safe });
+			if (safe !== node.value) issue("export-html-filtered", note);
 				continue;
 			}
 			if (

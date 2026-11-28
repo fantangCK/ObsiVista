@@ -62,9 +62,9 @@ if (r < page.lastPage) {
 
 const getPageUrl = (p: number) => {
 	if (p === 1) {
-		return "/";
+		return url("/");
 	}
-	return `/${p}/`;
+	return url("/page/" + p + "/");
 };
 ---
 
@@ -73,11 +73,11 @@ const getPageUrl = (p: number) => {
 	style={style}
 >
 	<a
-		href={page.url.prev || ""}
+		href={page.currentPage > 1 ? getPageUrl(page.currentPage - 1) : undefined}
 		aria-label="上一页"
 		class:list={[
 			"btn-card overflow-hidden rounded-lg text-(--primary) w-11 h-11",
-			{ disabled: page.url.prev == undefined },
+			{ disabled: page.currentPage === 1 },
 		]}
 	>
 		<Icon
@@ -107,7 +107,7 @@ const getPageUrl = (p: number) => {
 				}
 				return (
 					<a
-						href={url(getPageUrl(p))}
+						href={getPageUrl(p)}
 						aria-label={`Page ${p}`}
 						class="btn-card w-11 h-11 rounded-lg overflow-hidden active:scale-[0.85]"
 					>
@@ -118,11 +118,11 @@ const getPageUrl = (p: number) => {
 		}
 	</div>
 	<a
-		href={page.url.next || ""}
+		href={page.currentPage < page.lastPage ? getPageUrl(page.currentPage + 1) : undefined}
 		aria-label="下一页"
 		class:list={[
 			"btn-card overflow-hidden rounded-lg text-(--primary) w-11 h-11",
-			{ disabled: page.url.next == undefined },
+			{ disabled: page.currentPage === page.lastPage },
 		]}
 	>
 		<Icon

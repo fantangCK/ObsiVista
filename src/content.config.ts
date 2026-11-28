@@ -10,6 +10,7 @@ const postsCollection = defineCollection({
 			"src/content/posts/*.md",
 			"published/posts/*.md",
 			"published-plugin/posts/*.md",
+			"published-all/posts/*.md",
 		],
 		base: "./",
 		generateId: ({ entry }) => entry.split("/").at(-1)?.slice(0, -3) ?? "",

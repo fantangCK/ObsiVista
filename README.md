@@ -40,6 +40,19 @@ pnpm preview
 
 严格模式在遇到兼容性问题时保留上一次成功生成的快照。去掉 `--strict` 会生成可安全转换的内容，并输出问题列表。检查 `published/` 的变更后提交和推送这一目录，其中包含待公开的文章与附件。
 
+### 整库发布
+
+使用整库模式时，普通 Markdown 笔记无需逐篇添加发布标记。模板、私密目录、隐藏目录、Excalidraw 绘图源，以及明确设为不发布或草稿的笔记会跳过。缺少标题和日期时使用文件名和修改日期。站点按顶层文件夹归类，笔记可以用 slug 固定地址。
+
+```powershell
+pnpm report --all-notes "E:/ProgramProject/Obsidian"
+pnpm sync --all-notes "E:/ProgramProject/Obsidian"
+$env:SITE_URL = "https://fantangck.top/"
+pnpm build
+```
+
+整库快照保存在本机，供构建和上传到自有服务器使用。上传前用 pnpm preview 核对可见内容。
+
 ### 导入 Blog Publisher 1.3.1
 
 将插件的内容发布路径设为 `Blog/`，图片上传路径设为 `Attachments/`，图片 URL 前缀设为 `/img/user/`。从本地导出目录或暂存仓库的检出目录导入。

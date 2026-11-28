@@ -67,15 +67,16 @@ test("publishes marked notes in the existing Vault layout with plugin formatting
 		"![[图.png]]",
 		"![相对路径](附件/图.png)",
 		"![[草稿]]",
-		code + "ad-info\ntitle: 注意\n说明内容\n" + code,
-		code + "cpp title: 代码示例\nint main() {}\n" + code,
+		`${code}ad-info\ntitle: 注意\n说明内容\n${code}`,
+		`${code}Java title: 代码示例\nint main() {}\n${code}`,
+		"<font color=\"#2DC26B\">彩色</font> 和 <sub>注释</sub>",
 		"查询结果：\x60= this.file.name\x60",
 	].join("\n\n");
 	await writeFile(join(vault, "计算机/笔记.md"), metadata + body);
 	await writeFile(join(vault, "计算机/草稿.md"), "私密内容");
 	await writeFile(join(vault, "计算机/附件/图.png"), "fixture");
 	for (const folder of ["模板", "Private", ".obsidian"]) {
-		await writeFile(join(vault, folder, "忽略.md"), metadata + "不应发布");
+		await writeFile(join(vault, folder, "忽略.md"), `${metadata}不应发布`);
 	}
 	assert.equal((await readVault(vault)).posts.size, 0);
 	const snapshot = await readVault(vault, undefined, undefined, {
@@ -85,8 +86,59 @@ test("publishes marked notes in the existing Vault layout with plugin formatting
 	assert.equal(snapshot.assets.size, 1);
 	const article = snapshot.posts.get("study.md") ?? "";
 	assert.match(article, /代码示例/);
-	assert.match(article, /title="代码示例"/);
+	assert.match(article, /java title="代码示例"/);
 	assert.match(article, /callout-info/);
+	assert.match(article, /<font color="#2DC26B">彩色<\/font>/);
+	assert.match(article, /<sub>注释<\/sub>/);
 	assert.doesNotMatch(article, /私密内容|不应发布|this\.file\.name/);
 	assert.ok(snapshot.issues.some((issue) => issue.code === "needs-export"));
+});
+
+test("whole-library export includes unmarked notes and honors explicit exclusions", async (t) => {
+	const vault = await mkdtemp(join(tmpdir(), "obsivista-all-notes-"));
+	t.after(() => rm(vault, { recursive: true, force: true }));
+	for (const folder of ["计算机", "人文", "模板", "Private", ".obsidian"]) {
+		await mkdir(join(vault, folder));
+	}
+	await mkdir(join(vault, "归档/Asset/PDF"), { recursive: true });
+	await writeFile(
+		join(vault, "计算机/笔记.md"),
+		"[[人文/笔记]]\n\n[速查表](../归档/Asset/PDF/速查表.pdf)",
+	);
+	await writeFile(join(vault, "人文/笔记.md"), "原始笔记");
+	await writeFile(join(vault, "归档/Asset/PDF/速查表.pdf"), "fixture");
+	for (const file of [
+		"模板/笔记.md",
+		"Private/笔记.md",
+		".obsidian/笔记.md",
+		"计算机/图.excalidraw.md",
+	]) {
+		await writeFile(join(vault, file), "隐藏内容");
+	}
+	await writeFile(
+		join(vault, "计算机/私有.md"),
+		"---\npublish: false\n---\n隐藏内容",
+	);
+	await writeFile(
+		join(vault, "计算机/草稿.md"),
+		"---\ndraft: true\n---\n隐藏内容",
+	);
+	const snapshot = await readVault(vault, undefined, undefined, {
+		allNotes: true,
+	});
+	assert.equal(snapshot.posts.size, 2);
+	const first =
+		[...snapshot.posts.values()].find((post) =>
+			post.includes('category: "计算机"'),
+		) ?? "";
+	assert.match(first, /title: "笔记"/);
+	assert.match(first, /published: \d{4}-\d{2}-\d{2}/);
+	assert.match(first, /\/posts\/vault-[0-9a-f]+\//);
+	assert.match(first, /\/vault-assets\/[a-f0-9]{64}\.pdf/);
+	assert.equal(snapshot.assets.size, 1);
+	assert.doesNotMatch([...snapshot.posts.values()].join("\n"), /隐藏内容/);
+	assert.deepEqual(
+		snapshot.posts,
+		(await readVault(vault, undefined, undefined, { allNotes: true })).posts,
+	);
 });

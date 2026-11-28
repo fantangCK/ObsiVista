@@ -61,3 +61,4 @@ src/data/bilibili-data.json
 *.vtube.json
 /.vault-sync-*
 /.vault-sync.lock
+/published-all/
