@@ -15,7 +15,7 @@ pnpm dev
 
 ## 从 Obsidian 发布
 
-在 Vault 下的 `Blog/Posts/` 编写 Markdown 笔记，把准备公开的附件放在 `Attachments/`。Windows 默认 Vault 路径是 `E:\ProgramProject\Obsidian`，可通过命令参数或 `OBSIDIAN_VAULT` 覆盖。通过 `OBSIDIAN_BLOG_DIR` 和 `OBSIDIAN_ATTACHMENTS_DIR` 可以指定两个一级目录。
+方糖小记可以直接读取 E:/ProgramProject/Obsidian 的现有目录。给要公开的笔记添加以下属性，然后用 --whole-vault 扫描。笔记可以留在计算机、人文、三维等原目录。笔记引用的同级「附件」目录可直接使用，普通模式仍使用 Blog 和 Attachments。
 
 ```yaml
 ---
@@ -31,9 +31,9 @@ tags: [技术]
 保持 `slug` 不变，笔记移动或改名后仍使用同一文章地址。重名笔记通过完整路径引用，并使用各自的 slug。
 
 ```sh
-pnpm validate "E:/ProgramProject/Obsidian"
-pnpm report "E:/ProgramProject/Obsidian"
-pnpm sync "E:/ProgramProject/Obsidian" --strict
+pnpm validate --whole-vault "E:/ProgramProject/Obsidian"
+pnpm report --whole-vault "E:/ProgramProject/Obsidian"
+pnpm sync --whole-vault "E:/ProgramProject/Obsidian" --strict
 pnpm build
 pnpm preview
 ```

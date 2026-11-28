@@ -5,14 +5,16 @@
 | 发布标记 | 公开笔记需使用布尔值 `publish: true`。设置为草稿时跳过。 |
 | WikiLinks | 路径、中文文件名、别名、文档标题与段落末尾块锚点。重名时用完整路径。 |
 | 笔记嵌入 | 独立一行的全文、标题节或顶层段落块。循环、超深、私密及缺失引用会报告。 |
-| 图片、附件与封面 | 指定附件目录内的图片及有限的媒体格式。图片支持宽高，其他文件生成链接。 |
+| 图片、附件与封面 | 支持原目录下的「附件」文件夹，以及配置的附件目录内的图片和有限的媒体格式。图片支持宽高，其他文件生成链接。 |
 | Callout | 普通提示、默认展开和默认折叠。 |
 | 高亮与注释 | 支持普通文本高亮和成对 Obsidian 注释，保护 Markdown 代码和公式。 |
 | 标准扩展 | 由 AST 和 Mizuki 处理表格、任务列表、脚注、KaTeX 和普通 Mermaid 图。 |
 | HTML、SVG | 过滤笔记中的原始 HTML。附件采用光栅图片及规定的媒体格式。 |
-| Dataview 与 DataviewJS | 导入已经导出的 Markdown 或静态表格和列表。原始查询块跳过并报告。 |
+| Dataview 与 DataviewJS | 导入已经导出的 Markdown 或静态表格和列表。原始查询块和默认前缀的内联查询跳过并报告。 |
 | Excalidraw 与 Templater | Excalidraw 支持从附件目录读取同名 .excalidraw.png。Templater 可直接导入生成后的 Markdown。 |
 | Admonition、Auto Card Link | 转为提示块和普通链接。 |
+| Codeblock Customizer | 代码块标题转为网站的代码标题。编辑器中的样式和交互仍由 Obsidian 提供。 |
+| 编辑器插件 | Editing Toolbar、Easy Typing、Obsidian Git 和 Style Settings 在 Obsidian 中使用，网站读取其保存的 Markdown。 |
 | Blog Publisher | 读取 pub-blog 标记、日期、媒体地址及匹配的站内链接。 |
 | Canvas、Bases、图表 | 等待相应适配。 |
 

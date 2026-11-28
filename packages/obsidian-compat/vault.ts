@@ -12,7 +12,7 @@ import { gfm } from "micromark-extension-gfm";
 import { math } from "micromark-extension-math";
 import type { Root, RootContent } from "mdast";
 
-const forbidden = /(?:^|\/)(?:private|templates|\.[^/]+)(?:\/|$)/i;
+const forbidden = /(?:^|\/)(?:private|templates|私密|模板|\.[^/]+)(?:\/|$)/i;
 const extensions = /\.(?:png|jpe?g|webp|avif|gif|mp4|webm|mp3|ogg|pdf|glb)$/i;
 const image = /\.(?:png|jpe?g|webp|avif|gif)$/i;
 const textLimit = 1024 * 1024;
@@ -32,7 +32,11 @@ const frontmatterKeys = [
 
 type Fields = Record<string, unknown>;
 type Note = { path: string; id: string; fields: Fields; tree: Root };
-type ImportOptions = { publisher?: boolean; imagePrefix?: string };
+type ImportOptions = {
+	publisher?: boolean;
+	imagePrefix?: string;
+	wholeVault?: boolean;
+};
 type Issue = { code: string; source: string };
 export type Snapshot = {
 	posts: Map<string, string>;
@@ -211,11 +215,24 @@ export async function readVault(
 		if (!/^[^/\\:.][^/\\:]*$/.test(name) || forbidden.test(name))
 			throw new Error("同步目录必须是 Vault 下的公开一级目录");
 	}
-	const notePaths = (await scan(root, folder)).filter((path) =>
+	const vaultFiles = options.wholeVault ? await scan(root, "") : undefined;
+	const notePaths = (vaultFiles ?? (await scan(root, folder))).filter((path) =>
 		/\.md$/i.test(path),
 	);
-	const assetPaths = (await scan(root, attachmentFolder)).filter((path) =>
-		extensions.test(path),
+	const assetPaths = (
+		vaultFiles ?? (await scan(root, attachmentFolder))
+	).filter(
+		(path) =>
+			extensions.test(path) &&
+			(!options.wholeVault ||
+				path
+					.split("/")
+					.slice(0, -1)
+					.some(
+						(segment) =>
+							segment === "附件" ||
+							segment.toLowerCase() === attachmentFolder.toLowerCase(),
+					)),
 	);
 	const snapshot: Snapshot = {
 		posts: new Map(),
@@ -233,6 +250,7 @@ export async function readVault(
 		const raw = (await readFile(file, "utf8")).replace(/^\uFEFF/, "");
 		if (!/^---[ \t]*\r?\n/.test(raw)) continue;
 		const { data, content } = matter(raw);
+		if (data["excalidraw-plugin"] !== undefined) continue;
 		if (
 			(options.publisher
 				? data["pub-blog"] !== true || data.publish === false
@@ -357,7 +375,7 @@ export async function readVault(
 	): Promise<RootContent[]> {
 		const output: RootContent[] = [];
 		for (const node of nodes) {
-			if (node.type === "code" && /^ad-[a-z]+$/i.test(node.lang ?? "")) {
+			if (node.type === "code" && /^ad-[a-z][a-z-]*$/i.test(node.lang ?? "")) {
 				const lines = node.value.split("\n");
 				let title = "";
 				let fold = "";
@@ -370,6 +388,10 @@ export async function readVault(
 				const header = `[!${node.lang?.slice(3)}]${fold} ${title}`;
 				const quote = [header, ...lines].map((line) => `> ${line}`).join("\n");
 				output.push(...(await transform(parse(quote).children, note, chain)));
+				continue;
+			}
+			if (node.type === "inlineCode" && /^(?:=|dv=)\s+\S/i.test(node.value)) {
+				issue("needs-export", note);
 				continue;
 			}
 			if (node.type === "code" && node.lang === "cardlink") {
@@ -475,6 +497,14 @@ export async function readVault(
 				/%%\{|^\s*---\s*$|\bclick\s/im.test(node.value)
 			) {
 				issue("mermaid-config-removed", note);
+				continue;
+			}
+			if (node.type === "code" && /^title:\s*\S/i.test(node.meta ?? "")) {
+				const title = (node.meta ?? "")
+					.replace(/^title:\s*/i, "")
+					.trim()
+					.replace(/^(["'])(.*)\1$/, "$2");
+				output.push({ ...node, meta: "title=".concat(JSON.stringify(title)) });
 				continue;
 			}
 			if (
