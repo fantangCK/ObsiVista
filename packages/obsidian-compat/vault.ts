@@ -1,3 +1,4 @@
+import sanitizeHtml from "sanitize-html";
 import { createHash } from "node:crypto";
 import { lstat, readdir, readFile, realpath } from "node:fs/promises";
 import { join, posix } from "node:path";
@@ -31,6 +32,7 @@ const frontmatterKeys = [
 
 type Fields = Record<string, unknown>;
 type Note = { path: string; id: string; fields: Fields; tree: Root };
+type ImportOptions = { publisher?: boolean; imagePrefix?: string };
 type Issue = { code: string; source: string };
 export type Snapshot = {
 	posts: Map<string, string>;
@@ -201,8 +203,10 @@ export async function readVault(
 	path: string,
 	folder = "Blog",
 	attachmentFolder = "Attachments",
+	options: ImportOptions = {},
 ): Promise<Snapshot> {
 	const root = await realpath(path);
+	const imagePrefix = options.imagePrefix ?? "/img/user/";
 	for (const name of [folder, attachmentFolder]) {
 		if (!/^[^/\\:.][^/\\:]*$/.test(name) || forbidden.test(name))
 			throw new Error("同步目录必须是 Vault 下的公开一级目录");
@@ -230,7 +234,9 @@ export async function readVault(
 		if (!/^---[ \t]*\r?\n/.test(raw)) continue;
 		const { data, content } = matter(raw);
 		if (
-			data.publish !== true ||
+			(options.publisher
+				? data["pub-blog"] !== true || data.publish === false
+				: data.publish !== true) ||
 			(data.draft !== undefined && data.draft !== false)
 		)
 			continue;
@@ -248,7 +254,10 @@ export async function readVault(
 		ids.add(id.toLowerCase());
 		const fields: Fields = {
 			title: data.title,
-			published: date(data.published, source),
+			published: date(
+				data.published ?? (options.publisher ? data.publishDate : undefined),
+				source,
+			),
 			draft: false,
 		};
 		if (data.updated !== undefined) fields.updated = date(data.updated, source);
@@ -272,6 +281,12 @@ export async function readVault(
 				fields[field] = data[field];
 		}
 		if (typeof data.comments === "boolean") fields.comment = data.comments;
+		if (
+			options.publisher &&
+			typeof data.permalink === "string" &&
+			/^\/[^?#:]+\/?$/.test(data.permalink)
+		)
+			fields.exportedPath = data.permalink.replace(/\/$/, "");
 		notes.set(source, {
 			path: source,
 			id,
@@ -283,12 +298,25 @@ export async function readVault(
 
 	function targetNote(target: string, note: Note) {
 		if (!target) return note;
+		if (options.publisher && target.startsWith("/")) {
+			const route = target.replace(/\/$/, "");
+			const matches = [...notes.values()].filter(
+				(candidate) =>
+					candidate.fields.exportedPath === route ||
+					`/posts/${candidate.id}` === route,
+			);
+			if (matches.length === 1) return matches[0];
+		}
 		const result = resolvePath(target, note.path, notePaths, true);
 		return result ? notes.get(result) : undefined;
 	}
 
 	async function asset(target: string, note: Note) {
-		const source = resolvePath(target, note.path, assetPaths);
+		const requested =
+			options.publisher && target.startsWith(imagePrefix)
+				? `/${attachmentFolder}/${target.slice(imagePrefix.length)}`
+				: target;
+		const source = resolvePath(requested, note.path, assetPaths);
 		if (!source) {
 			issue("unavailable-asset", note);
 			return undefined;
@@ -329,8 +357,107 @@ export async function readVault(
 	): Promise<RootContent[]> {
 		const output: RootContent[] = [];
 		for (const node of nodes) {
+			if (node.type === "code" && /^ad-[a-z]+$/i.test(node.lang ?? "")) {
+				const lines = node.value.split("\n");
+				let title = "";
+				let fold = "";
+				while (/^(title|collapse):\s*/i.test(lines[0] ?? "")) {
+					const setting = lines.shift() ?? "";
+					if (setting.startsWith("title:")) title = setting.slice(6).trim();
+					if (/^collapse:\s*open$/i.test(setting)) fold = "+";
+					if (/^collapse:\s*(?:closed|true)$/i.test(setting)) fold = "-";
+				}
+				const header = `[!${node.lang?.slice(3)}]${fold} ${title}`;
+				const quote = [header, ...lines].map((line) => `> ${line}`).join("\n");
+				output.push(...(await transform(parse(quote).children, note, chain)));
+				continue;
+			}
+			if (node.type === "code" && node.lang === "cardlink") {
+				try {
+					const { data } = matter(`---\n${node.value}\n---\n`);
+					if (typeof data.url === "string" && /^https?:\/\//i.test(data.url)) {
+						const label =
+							typeof data.title === "string" && data.title.trim()
+								? data.title
+								: data.url;
+						output.push({
+							type: "paragraph",
+							children: [
+								{
+									type: "link",
+									url: data.url,
+									children: [{ type: "text", value: label }],
+								},
+							],
+						});
+						continue;
+					}
+				} catch {
+					// 损坏的卡片配置只影响这一张卡片。
+				}
+				issue("invalid-cardlink", note);
+				continue;
+			}
 			if (node.type === "html") {
-				issue("raw-html-removed", note);
+				if (options.publisher) {
+					const safe = sanitizeHtml(node.value, {
+						allowedTags: [
+							"table",
+							"thead",
+							"tbody",
+							"tfoot",
+							"tr",
+							"th",
+							"td",
+							"caption",
+							"ul",
+							"ol",
+							"li",
+							"p",
+							"blockquote",
+							"div",
+							"span",
+							"strong",
+							"em",
+							"b",
+							"i",
+							"s",
+							"code",
+							"pre",
+							"br",
+							"hr",
+							"mark",
+							"details",
+							"summary",
+							"a",
+						],
+						allowedAttributes: {
+							a: ["href"],
+							th: ["scope"],
+							details: ["open"],
+						},
+						allowedSchemes: ["https", "http", "mailto"],
+						allowProtocolRelative: false,
+						transformTags: {
+							a: (tagName, attributes): sanitizeHtml.Tag => {
+								const url = attributes.href ?? "";
+								const linked = url.startsWith("/")
+									? targetNote(url.split("#", 1)[0], note)
+									: undefined;
+								return {
+									tagName,
+									attribs: linked
+										? { href: href(linked, url.split("#", 2)[1] ?? "") }
+										: external(url)
+											? { href: url }
+											: {},
+								};
+							},
+						},
+					});
+					if (safe.trim()) output.push({ type: "html", value: safe });
+					if (safe !== node.value) issue("export-html-filtered", note);
+				} else issue("raw-html-removed", note);
 				continue;
 			}
 			if (
@@ -459,6 +586,16 @@ export async function readVault(
 				const embed = /^!\[\[([^\]|]+)(?:\|[^\]]*)?\]\]$/.exec(
 					node.children[0].value,
 				);
+				if (embed && /\.excalidraw(?:\.md)?$/i.test(embed[1])) {
+					const exported = `${embed[1].replace(/\.md$/i, "")}.png`;
+					const url = await asset(exported, note);
+					if (url)
+						output.push({
+							type: "paragraph",
+							children: [{ type: "image", url, alt: posix.basename(embed[1]) }],
+						});
+					continue;
+				}
 				if (embed && !extensions.test(embed[1])) {
 					const [target, part = ""] = embed[1].split("#", 2);
 					const linked = targetNote(target.trim(), note);
@@ -556,6 +693,7 @@ export async function readVault(
 			await transform(note.tree.children, note, [note.path]),
 		);
 		const fields = Object.entries(note.fields)
+			.filter(([key]) => key !== "exportedPath")
 			.map(
 				([key, value]) =>
 					key +

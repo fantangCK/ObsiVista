@@ -120,6 +120,11 @@ export default defineConfig({
 	compressHTML: true,
 
 	output: "static",
+	redirects: {
+		"/blog": "/",
+		"/blog/archives": "/archive/",
+		"/blog/tags": "/archive/",
+	},
 
 	image: {
 		layout: "constrained",

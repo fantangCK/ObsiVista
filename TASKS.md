@@ -5,7 +5,8 @@
 - [x] 实现本地 Vault 同步、基础 Obsidian 语法转换、公开检查与报告。
 - [x] 增加 GitHub Actions 验证和静态构建产物。
 - [ ] 验证可部署目标与线上绑定域名。
-- [ ] 实现 Blog Publisher 的本地预渲染接入、Dataview 和 Excalidraw 导出验证。
+- [x] 迁移 PrintEase 及原文地址，支持导入 Blog Publisher 的静态结果。
+- [ ] 在实际 Obsidian 笔记上验收 Dataview 与 Excalidraw 导出全流程。
 - [ ] 增加可插拔适配器、增量转换缓存与更完整的 Markdown 兼容覆盖。
 - [ ] 实现项目、科研、摄影、视频及三维作品展示。
 - [ ] 增加浏览器端到端测试与性能验收。

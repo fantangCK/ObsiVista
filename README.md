@@ -40,7 +40,19 @@ pnpm preview
 
 严格模式在遇到兼容性问题时保留上一次成功生成的快照。去掉 `--strict` 会生成可安全转换的内容，并输出问题列表。检查 `published/` 的变更后提交和推送这一目录，其中包含待公开的文章与附件。
 
-Blog Publisher 1.3.1 使用 `pub-blog: true`，会直接把内容提交到目标仓库。当前站点的发布入口是本地同步命令。Dataview 的输出可先在 Obsidian 中核对，再将公开结果复制为普通 Markdown 表格或列表并同步。
+### 导入 Blog Publisher 1.3.1
+
+将插件的内容发布路径设为 `Blog/`，图片上传路径设为 `Attachments/`，图片 URL 前缀设为 `/img/user/`。从本地导出目录或暂存仓库的检出目录导入。
+
+笔记需要 `pub-blog: true`、`title`、`published`（也可用 `publishDate`）。若插件筛选 Frontmatter 字段，保留 `slug`、`title`、`published`、`publishDate`、`publish` 和 `draft`。每篇文章使用一种导入方式，以免重复 slug。
+
+```sh
+pnpm report --publisher "E:/path/to/export"
+pnpm sync --publisher "E:/path/to/export"
+pnpm build
+```
+
+导入结果写入 `published-plugin/`，可审阅后提交。Dataview 或 DataviewJS 的结果需先在 Obsidian 核对公开范围。Excalidraw 支持同名 PNG，Admonition 支持折叠提示块，Auto Card Link 转为普通外链。
 
 ## 部署
 

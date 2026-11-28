@@ -29,3 +29,24 @@ test("converts public notes and restricts links, embeds, and attachments", async
 	assert.ok(snapshot.issues.some((issue) => issue.code === "embed-cycle"));
 	assert.ok(snapshot.issues.some((issue) => issue.code === "needs-export"));
 });
+
+test("imports Blog Publisher output and static Obsidian plugin results", async () => {
+	const exported = fileURLToPath(
+		new URL("../../tests/fixtures/publisher/", import.meta.url),
+	);
+	const snapshot = await readVault(exported, "Blog", "Attachments", {
+		publisher: true,
+	});
+	assert.deepEqual([...snapshot.posts.keys()].sort(), [
+		"other.md",
+		"plugin-export.md",
+	]);
+	const article = snapshot.posts.get("plugin-export.md") ?? "";
+	assert.match(article, /<td>查询输出<\/td>/);
+	assert.match(article, /\/posts\/other\//);
+	assert.match(article, /<details[^>]+><summary>提示块<\/summary>/);
+	assert.match(article, /\[出处\]\(https:\/\/example\.org\/article\)/);
+	assert.doesNotMatch(article, /<script|alert\(|img\/user/);
+	assert.equal(snapshot.assets.size, 1);
+	assert.equal((await readVault(exported)).posts.size, 0);
+});

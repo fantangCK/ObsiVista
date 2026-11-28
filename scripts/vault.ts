@@ -6,11 +6,13 @@ import { readVault } from "../packages/obsidian-compat/vault.ts";
 const project = fileURLToPath(new URL("../", import.meta.url));
 const mode = process.argv[2];
 const args = process.argv.slice(3);
+const publisher = args.includes("--publisher");
+if (publisher && !args.some(arg => !arg.startsWith("--"))) throw new Error("请提供 Blog Publisher 导出目录");
 const vault = args.find(arg => !arg.startsWith("--")) ?? process.env.OBSIDIAN_VAULT ??
   (process.platform === "win32" ? "E:/ProgramProject/Obsidian" : "");
 if (!vault) throw new Error("请通过 OBSIDIAN_VAULT 或命令参数提供 Vault 路径");
 
-const snapshot = await readVault(vault, process.env.OBSIDIAN_BLOG_DIR, process.env.OBSIDIAN_ATTACHMENTS_DIR);
+const snapshot = await readVault(vault, publisher ? "Blog" : process.env.OBSIDIAN_BLOG_DIR, publisher ? "Attachments" : process.env.OBSIDIAN_ATTACHMENTS_DIR, { publisher, imagePrefix: process.env.OBSIDIAN_PUBLISHER_IMAGE_PREFIX });
 console.log(JSON.stringify({
   notes: snapshot.posts.size,
   assets: snapshot.assets.size,
@@ -18,7 +20,7 @@ console.log(JSON.stringify({
 }, null, 2));
 if (args.includes("--strict") && snapshot.issues.length) process.exitCode = 1;
 if (mode === "sync" && !process.exitCode) {
-  const destination = join(project, "published");
+  const destination = join(project, publisher ? "published-plugin" : "published");
   const work = await mkdtemp(join(project, ".vault-sync-"));
   const staged = join(work, "next");
   const backup = join(work, "previous");

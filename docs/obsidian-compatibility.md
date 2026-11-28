@@ -10,8 +10,10 @@
 | 高亮与注释 | 支持普通文本高亮和成对 Obsidian 注释，保护 Markdown 代码和公式。 |
 | 标准扩展 | 由 AST 和 Mizuki 处理表格、任务列表、脚注、KaTeX 和普通 Mermaid 图。 |
 | HTML、SVG | 过滤笔记中的原始 HTML。附件采用光栅图片及规定的媒体格式。 |
-| Dataview 与 DataviewJS | 使用 Obsidian 核对并导出为普通 Markdown。原始代码块跳过并报告。 |
-| Excalidraw 与 Templater | 可手动引用导出的 PNG，或提交 Templater 生成后的 Markdown。 |
+| Dataview 与 DataviewJS | 导入已经导出的 Markdown 或静态表格和列表。原始查询块跳过并报告。 |
+| Excalidraw 与 Templater | Excalidraw 支持从附件目录读取同名 .excalidraw.png。Templater 可直接导入生成后的 Markdown。 |
+| Admonition、Auto Card Link | 转为提示块和普通链接。 |
+| Blog Publisher | 读取 pub-blog 标记、日期、媒体地址及匹配的站内链接。 |
 | Canvas、Bases、图表 | 等待相应适配。 |
 
 兼容性测试样本位于 `tests/fixtures/vault`。运行 `pnpm report <vault>` 查看当前 Vault 的扫描结果。
