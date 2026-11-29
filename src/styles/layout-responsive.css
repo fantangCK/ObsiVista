@@ -1,12 +1,11 @@
 /**
  * Shared layout rails.
  *
- * The home and other index pages retain the original 90rem composition. Post
- * pages opt into additional room only when the CSS viewport is genuinely wide.
+ * Post pages expand only when the CSS viewport is genuinely wide.
  */
 :root {
   --layout-page-width: var(--page-width);
-  --layout-sidebar-width: 17.5rem;
+  --layout-sidebar-width: 14rem;
   --post-reading-width: 48rem;
 }
 
@@ -23,7 +22,7 @@ html[data-layout-variant="post"] #toc-wrapper {
  * continuous across both breakpoints.
  *
  * Visitors can opt out through the settings panel, which flips
- * data-ultrawide-post and restores the shared 90rem composition. */
+ * data-ultrawide-post and restores the shared layout width. */
 @media (width >= 1920px) {
   html[data-ultrawide-post="true"][data-layout-variant="post"] {
     --layout-page-width: clamp(104rem, 82vw, 132rem);

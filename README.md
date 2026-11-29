@@ -65,7 +65,7 @@ pnpm sync --publisher "E:/path/to/export"
 pnpm build
 ```
 
-导入结果写入 `published-plugin/`，可审阅后提交。Dataview 或 DataviewJS 的结果需先在 Obsidian 核对公开范围。Excalidraw 支持同名 PNG，Admonition 支持折叠提示块，Auto Card Link 转为普通外链。
+导入结果写入 `published-plugin/`，可审阅后提交。常用的 Dataview 文件夹列表在构建前生成为站内链接，可折叠的 Admonition 保持折叠交互，Auto Card Link 保留标题、摘要、来源和缩略图。Excalidraw 支持同名 PNG。DataviewJS 和其他未支持的查询可以由插件先生成静态结果。
 
 ## 自建网站的静态部署
 

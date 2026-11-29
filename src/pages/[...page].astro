@@ -9,6 +9,7 @@ import { siteConfig } from "../config";
 import { PAGE_SIZE } from "../constants/constants";
 import { getSortedPosts } from "../utils/content-utils";
 import { initPostIdMap } from "../utils/permalink-utils";
+import { getPostUrl } from "../utils/url-utils";
 
 const showCategoryBar = siteConfig.postListLayout.categoryBar?.enable ?? false;
 
@@ -27,10 +28,71 @@ export const getStaticPaths = (async ({ paginate }) => {
 const { page } = Astro.props;
 
 const len = page?.data.length ?? 0;
+const isFirstPage = !page || page.currentPage === 1;
+const topics = [
+	{
+		title: "Cpp",
+		note: "Cpp-目录",
+		description: "语法、STL、算法与练习",
+	},
+	{
+		title: "Java",
+		note: "Java-目录",
+		description: "基础语法与开发案例",
+	},
+	{
+		title: "人工智能",
+		note: "人工智能-目录",
+		description: "神经网络入门笔记",
+	},
+	{
+		title: "GAMES",
+		note: "GAMES-目录",
+		description: "图形学与三维学习记录",
+	},
+	{
+		title: "帮助文档",
+		note: "帮助-目录",
+		description: "命令和工具使用备忘",
+	},
+];
+const entriesByTitle = new Map(
+	(isFirstPage ? await getSortedPosts() : []).map((entry) => [entry.data.title, entry]),
+);
+const indexes = topics.flatMap((topic) => {
+	const entry = entriesByTitle.get(topic.note);
+	return entry ? [{ ...topic, href: getPostUrl(entry) }] : [];
+});
 ---
 
 <MainGridLayout>
+	{isFirstPage && (
+		<section class="mb-8 border-b border-(--line-divider) pb-8 onload-animation">
+			<div class="max-w-3xl">
+				<h1 class="home-title text-4xl md:text-5xl font-bold tracking-tight text-90">{siteConfig.title}</h1>
+				<p class="mt-4 text-base md:text-lg leading-8 text-75">{siteConfig.subtitle}</p>
+			</div>
+			{indexes.length > 0 && <div class="mt-8">
+				<h2 class="mb-3 text-sm font-semibold text-75">笔记索引</h2>
+				<div class="grid gap-x-6 sm:grid-cols-2">
+					{indexes.map((item) => (
+						<a
+							href={item.href}
+							class="group border-t border-(--line-divider) py-3 transition hover:border-(--primary)"
+						>
+							<div class="flex items-center justify-between gap-3">
+								<h3 class="font-semibold text-90 group-hover:text-(--primary)">{item.title}</h3>
+								<span aria-hidden="true" class="text-50 transition group-hover:translate-x-0.5 group-hover:text-(--primary)">→</span>
+							</div>
+							<p class="mt-2 text-sm leading-6 text-50">{item.description}</p>
+						</a>
+					))}
+				</div>
+			</div>}
+		</section>
+	)}
 	{showCategoryBar && <CategoryBar />}
+	{isFirstPage && page && <h2 class="mb-4 text-base font-semibold text-75">最近更新</h2>}
 	{page ? <PostPage page={page} /> : <section class="card-base p-8"><h1 class="text-2xl font-bold">文章</h1><p class="mt-3 text-75">暂无公开文章。</p></section>}
 	{page && <Pagination
 		class="mx-auto onload-animation"
@@ -38,3 +100,9 @@ const len = page?.data.length ?? 0;
 		style={`animation-delay: calc(var(--content-delay) + ${len * 50}ms)`}
 	/>}
 </MainGridLayout>
+
+<style>
+	.home-title {
+		font-family: "Noto Serif SC", "Songti SC", SimSun, serif;
+	}
+</style>

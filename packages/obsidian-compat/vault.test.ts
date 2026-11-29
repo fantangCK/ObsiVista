@@ -48,7 +48,9 @@ test("imports Blog Publisher output and static Obsidian plugin results", async (
 	assert.match(article, /<td>查询输出<\/td>/);
 	assert.match(article, /\/posts\/other\//);
 	assert.match(article, /<details[^>]+><summary>提示块<\/summary>/);
-	assert.match(article, /\[出处\]\(https:\/\/example\.org\/article\)/);
+	assert.match(article, /<div class="obsidian-link-preview"><a class="obsidian-link-card\b/);
+	assert.match(article, /obsidian-link-card-title">出处/);
+	assert.match(article, /obsidian-link-card-host">example\.org/);
 	assert.doesNotMatch(article, /<script|alert\(|img\/user/);
 	assert.equal(snapshot.assets.size, 1);
 	assert.equal((await readVault(exported)).posts.size, 0);
@@ -133,7 +135,7 @@ test("whole-library export includes unmarked notes and honors explicit exclusion
 		) ?? "";
 	assert.match(first, /title: "笔记"/);
 	assert.match(first, /published: \d{4}-\d{2}-\d{2}/);
-	assert.match(first, /\/posts\/vault-[0-9a-f]+\//);
+	assert.match(first, /\/posts\/%E4%BA%BA%E6%96%87-%E7%AC%94%E8%AE%B0\//);
 	assert.match(first, /\/vault-assets\/[a-f0-9]{64}\.pdf/);
 	assert.equal(snapshot.assets.size, 1);
 	assert.doesNotMatch([...snapshot.posts.values()].join("\n"), /隐藏内容/);
@@ -141,4 +143,37 @@ test("whole-library export includes unmarked notes and honors explicit exclusion
 		snapshot.posts,
 		(await readVault(vault, undefined, undefined, { allNotes: true })).posts,
 	);
+});
+
+test("renders common Dataview list queries as static note links", async (t) => {
+	const vault = await mkdtemp(join(tmpdir(), "obsivista-dataview-"));
+	t.after(() => rm(vault, { recursive: true, force: true }));
+	await mkdir(join(vault, "计算机/人工智能"), { recursive: true });
+	const code = "\x60\x60\x60";
+	await writeFile(
+		join(vault, "计算机/人工智能-目录.md"),
+		[
+			"> [!example]+ 人工智能",
+			"> " + code + "dataview",
+			"> list",
+			"> from \"\"",
+			"> where file.folder = \"计算机/人工智能\"",
+			"> sort file.name",
+			"> " + code,
+		].join("\n"),
+	);
+	await writeFile(join(vault, "计算机/人工智能/2-反向传播.md"), "第二课");
+	await writeFile(join(vault, "计算机/人工智能/1-神经网络.md"), "第一课");
+	await writeFile(join(vault, "计算机/Cpp.md"), "不应出现");
+	const snapshot = await readVault(vault, undefined, undefined, {
+		allNotes: true,
+	});
+	const index = [...snapshot.posts.values()].find((post) =>
+		post.includes('title: "人工智能-目录"'),
+	) ?? "";
+	const first = index.indexOf("1-神经网络");
+	const second = index.indexOf("2-反向传播");
+	assert.ok(first >= 0 && second > first);
+	assert.match(index, /\/posts\/1-%E7%A5%9E%E7%BB%8F%E7%BD%91%E7%BB%9C\//);
+	assert.doesNotMatch(index, /不应出现|needs-export/);
 });

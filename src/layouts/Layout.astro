@@ -102,7 +102,8 @@ if (!banner || typeof banner !== "string" || banner.trim() === "") {
 // TODO don't use post cover as banner for now
 banner = getDefaultBanner();
 
-const enableBanner = !!siteConfig.banner.src;
+const enableBanner =
+	siteConfig.wallpaperMode.defaultMode === "banner" && !!siteConfig.banner.src;
 
 let pageTitle: string;
 if (title) {
@@ -224,7 +225,11 @@ const bannerOffset =
 	<body
 		class="min-h-screen"
 		class:list={[
-			{ "enable-banner": enableBanner, "enable-card-border": siteConfig.card?.border },
+			{
+				"enable-banner": enableBanner,
+				"no-banner-mode": siteConfig.wallpaperMode.defaultMode === "none",
+				"enable-card-border": siteConfig.card?.border,
+			},
 		]}
 
 		data-overlayscrollbars-initialize

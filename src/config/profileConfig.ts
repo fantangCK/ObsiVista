@@ -1,7 +1,7 @@
 import type { ProfileConfig } from "../types/config";
 
 export const profileConfig: ProfileConfig = {
-	avatar: "assets/images/avatar.webp",
+	avatar: "/assets/images/fantang-mark.svg",
 	name: "方糖小记",
 	bio: "技术文章、项目复盘与创作记录",
 	typewriter: { enable: false, speed: 80 },

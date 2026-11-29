@@ -15,7 +15,7 @@
 
 /* Migrate from v3 config */
 @theme {
-  --font-sans: var(--font-body, ui-sans-serif), var(--font-cjk, system-ui), ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+  --font-sans: "Noto Sans SC", "Source Han Sans SC", "PingFang SC", "Microsoft YaHei", "DengXian", ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
 
   --breakpoint-md: 768px;
   --breakpoint-lg: 1280px;
@@ -27,6 +27,19 @@ html {
   scroll-behavior: smooth;
   /* 现代浏览器：为滚动条预留稳定空间 */
   scrollbar-gutter: stable;
+}
+
+body {
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+.post-card-editorial {
+  box-shadow: none;
+}
+
+.post-card-editorial:hover {
+  border-color: color-mix(in oklch, var(--primary) 38%, var(--line-divider));
 }
 
 /* 页面顶部渐变高光效果 */

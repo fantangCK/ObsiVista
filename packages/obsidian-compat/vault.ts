@@ -98,6 +98,31 @@ function markdown(nodes: RootContent[]) {
 	);
 }
 
+function readableSlug(value: string) {
+	const result = slug(value)
+		.replace(/[\\/_]+/g, "-")
+		.replace(/-{2,}/g, "-")
+		.replace(/^-|-$/g, "");
+	return result || "note";
+}
+
+function noteSlug(source: string, duplicateBaseSlugs: Set<string>) {
+	const basename = posix.basename(source).replace(/\.md$/i, "");
+	const base = readableSlug(basename);
+	if (!duplicateBaseSlugs.has(base.toLowerCase())) return base;
+	const folders = posix
+		.dirname(source)
+		.split("/")
+		.filter((part) => part && part !== ".")
+		.map(readableSlug);
+	if (folders.length) return [...folders, base].join("-");
+	const pathHash = createHash("sha256")
+		.update(source)
+		.digest("hex")
+		.slice(0, 6);
+	return `${base}-${pathHash}`;
+}
+
 function sanitizeHtmlFragment(
 	value: string,
 	options: sanitizeHtml.IOptions,
@@ -299,6 +324,17 @@ export async function readVault(
 	};
 	const notes = new Map<string, Note>();
 	const ids = new Set<string>();
+	const baseSlugCounts = new Map<string, number>();
+	for (const source of notePaths) {
+		const base = readableSlug(posix.basename(source).replace(/\.md$/i, ""));
+		const key = base.toLowerCase();
+		baseSlugCounts.set(key, (baseSlugCounts.get(key) ?? 0) + 1);
+	}
+	const duplicateBaseSlugs = new Set(
+		[...baseSlugCounts.entries()]
+			.filter(([, count]) => count > 1)
+			.map(([key]) => key),
+	);
 	const issue = (code: string, note: Note) =>
 		snapshot.issues.push({ code, source: note.path });
 	for (const source of notePaths) {
@@ -330,15 +366,15 @@ export async function readVault(
 					? titleId
 					: "";
 		if (!title) throw new Error("缺少 title：".concat(source));
-		const pathHash = createHash("sha256")
-			.update(source)
-			.digest("hex")
-			.slice(0, 12);
-		const generatedSlug =
-			options.allNotes && data.publish !== true
-				? "vault-".concat(pathHash)
-				: slug(titleId);
-		const id = data.slug ?? generatedSlug;
+		const generatedSlug = noteSlug(source, duplicateBaseSlugs);
+		let id = data.slug ?? generatedSlug;
+		if (
+			data.slug === undefined &&
+			typeof id === "string" &&
+			ids.has(id.toLowerCase())
+		) {
+			id += "-" + createHash("sha256").update(source).digest("hex").slice(0, 6);
+		}
 		if (
 			typeof id !== "string" ||
 			!/^[\p{L}\p{N}][\p{L}\p{N}-]*$/u.test(id) ||
@@ -360,6 +396,7 @@ export async function readVault(
 		};
 		if (options.allNotes && source.includes("/"))
 			fields.category = source.split("/", 1)[0];
+		if (source.includes("/")) fields.section = posix.dirname(source);
 		if (data.updated !== undefined) fields.updated = date(data.updated, source);
 		for (const field of frontmatterKeys) {
 			if (data[field] === undefined) continue;
@@ -368,7 +405,7 @@ export async function readVault(
 				Array.isArray(data[field]) &&
 				data[field].every((item) => typeof item === "string")
 			)
-				fields[field] = data[field];
+				fields[field] = data[field].map((item) => item.replace(/^#+/, ""));
 			if (
 				["description", "category", "type", "status"].includes(field) &&
 				typeof data[field] === "string"
@@ -444,6 +481,83 @@ export async function readVault(
 		);
 	}
 
+	function dataviewList(query: string) {
+		const lines = query
+			.split(/\r?\n/)
+			.map((line) => line.trim())
+			.filter(Boolean);
+		if (!lines.length || lines[0].toLowerCase() !== "list") return undefined;
+		let folder = "";
+		let descending = false;
+		let containsPath = false;
+		for (const line of lines.slice(1)) {
+			if (/^from\s+(?:""|''|".*?"|'.*?')$/i.test(line)) continue;
+			const where = /^where\s+file\.folder\s*=\s*["'](.*?)["']$/i.exec(line);
+			if (where) {
+				folder = where[1].replaceAll("\\", "/").replace(/^\/+|\/+$/g, "");
+				continue;
+			}
+			const contains = /^where\s+contains\(\s*file\.path\s*,\s*["'](.*?)["']\s*\)$/i.exec(line);
+			if (contains) {
+				folder = contains[1].replaceAll("\\", "/").replace(/^\/+|\/+$/g, "");
+				containsPath = true;
+				continue;
+			}
+			const sort = /^sort\s+file\.name(?:\s+(asc|desc))?$/i.exec(line);
+			if (sort) {
+				descending = sort[1]?.toLowerCase() === "desc";
+				continue;
+			}
+			return undefined;
+		}
+		const matches = [...notes.values()]
+			.filter((candidate) => {
+				const path = candidate.path.replaceAll("\\", "/").toLowerCase();
+				const expected = folder.toLowerCase();
+				return containsPath
+					? path.includes(expected)
+					: posix.dirname(candidate.path).replaceAll("\\", "/").toLowerCase() ===
+							expected;
+			})
+			.sort((a, b) => {
+				const result = posix
+					.basename(a.path, ".md")
+					.localeCompare(posix.basename(b.path, ".md"), "zh-Hans-CN", {
+						numeric: true,
+					});
+				return descending ? -result : result;
+			});
+		return {
+			type: "list",
+			ordered: false,
+			spread: false,
+			children: matches.map((candidate) => ({
+				type: "listItem",
+				spread: false,
+				children: [
+					{
+						type: "paragraph",
+						children: [
+							{
+								type: "link",
+								url: href(candidate, ""),
+								children: [
+									{
+										type: "text",
+										value:
+											typeof candidate.fields.title === "string"
+												? candidate.fields.title
+												: posix.basename(candidate.path, ".md"),
+									},
+								],
+							},
+						],
+					},
+				],
+			})),
+		} as RootContent;
+	}
+
 	function external(url: string, media = false) {
 		return media
 			? /^https?:\/\//i.test(url)
@@ -488,15 +602,40 @@ export async function readVault(
 							typeof data.title === "string" && data.title.trim()
 								? data.title
 								: data.url;
+						const description =
+							typeof data.description === "string" ? data.description.trim() : "";
+						const host =
+							typeof data.host === "string" && data.host.trim()
+								? data.host.trim()
+								: new URL(data.url).hostname;
+						const imageUrl =
+							typeof data.image === "string" && /^https?:\/\//i.test(data.image)
+								? data.image
+								: "";
 						output.push({
-							type: "paragraph",
-							children: [
-								{
-									type: "link",
-									url: data.url,
-									children: [{ type: "text", value: label }],
-								},
-							],
+							type: "html",
+							value:
+								'<div class="obsidian-link-preview"><a class="obsidian-link-card no-styling" href="' +
+								escapeHtml(data.url) +
+								'" target="_blank" rel="noopener noreferrer">' +
+								'<span class="obsidian-link-card-body">' +
+								'<span class="obsidian-link-card-title">' +
+								escapeHtml(label) +
+								"</span>" +
+								(description
+									? '<span class="obsidian-link-card-description">' +
+										escapeHtml(description) +
+										"</span>"
+									: "") +
+								'<span class="obsidian-link-card-host">' +
+								escapeHtml(host) +
+								"</span></span>" +
+								(imageUrl
+									? '<span class="obsidian-link-card-image"><img src="' +
+										escapeHtml(imageUrl) +
+										'" alt="" loading="lazy" referrerpolicy="no-referrer"></span>'
+									: "") +
+								"</a></div>",
 						});
 						continue;
 					}
@@ -540,7 +679,16 @@ export async function readVault(
 			}
 			if (
 				node.type === "code" &&
-				/^(dataview(?:js)?|tasks|templater|plantuml|chart)$/i.test(
+				/^dataview$/i.test(node.lang ?? "")
+			) {
+				const list = dataviewList(node.value);
+				if (list) output.push(list);
+				else issue("needs-export", note);
+				continue;
+			}
+			if (
+				node.type === "code" &&
+				/^(dataviewjs|tasks|templater|plantuml|chart)$/i.test(
 					node.lang ?? "",
 				)
 			) {
