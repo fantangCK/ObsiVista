@@ -7,6 +7,7 @@
  */
 
 import { profileConfig, siteConfig } from "@/config";
+import { expressiveCodeConfig } from "../../config/expressiveCodeConfig";
 
 import {
 	DARK_MODE,
@@ -107,6 +108,8 @@ const favicons: Favicon[] =
 		DEFAULT_THEME,
 		LIGHT_MODE,
 		DARK_MODE,
+		lightCodeTheme: expressiveCodeConfig.lightTheme,
+		darkCodeTheme: expressiveCodeConfig.darkTheme,
 		BANNER_HEIGHT_EXTEND: 30,
 		configHue,
 		themeColorFixed: siteConfig.themeColor.fixed ?? false,
@@ -132,7 +135,7 @@ const favicons: Favicon[] =
 	}
 
 	// Set the theme for Expressive Code based on current mode
-	const expressiveTheme = isDark ? "github-dark" : "github-light";
+	const expressiveTheme = isDark ? darkCodeTheme : lightCodeTheme;
 	const currentTheme = document.documentElement.getAttribute("data-theme");
 	// 只在主题不同时才更新，避免触发不必要的重绘
 	if (currentTheme !== expressiveTheme) {

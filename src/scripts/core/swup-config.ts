@@ -4,6 +4,7 @@
  */
 
 import type { FancyboxOptions } from "@fancyapps/ui";
+import { expressiveCodeConfig } from "../../config/expressiveCodeConfig";
 
 // Banner 高度常量
 export const BANNER_HEIGHT = 35;
@@ -95,8 +96,8 @@ export const THEME_CONFIG = {
 	darkMode: "dark",
 
 	// Expressive Code 主题映射
-	lightExpressiveTheme: "github-light",
-	darkExpressiveTheme: "github-dark",
+	lightExpressiveTheme: expressiveCodeConfig.lightTheme,
+	darkExpressiveTheme: expressiveCodeConfig.darkTheme,
 } as const;
 
 // 滚动配置

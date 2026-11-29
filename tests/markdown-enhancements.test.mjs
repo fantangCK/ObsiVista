@@ -3,9 +3,14 @@ import { createRequire } from "node:module";
 import { describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 
+import { pluginLineNumbers } from "@expressive-code/plugin-line-numbers";
+import { createRenderer } from "astro-expressive-code";
+import { select } from "astro-expressive-code/hast";
+import { pluginLanguageLogo } from "ec-lang-logo";
 import katex from "katex";
 import "katex/dist/contrib/mhchem.mjs";
 
+import { pluginLanguageBadge } from "../src/plugins/expressive-code/language-badge.ts";
 import {
 	encodePlantUML,
 	injectPlantUMLTheme,
@@ -52,6 +57,28 @@ describe("Automatic code block collapse", () => {
 		assert.equal(shouldAutoCollapse(20, config), true);
 		assert.equal(config.previewLines, 10);
 		assert.equal(config.defaultCollapsed, true);
+	});
+});
+
+describe("Code block title bars", () => {
+	it("places the C++ icon next to the note title and keeps line numbers", async () => {
+		const { ec } = await createRenderer({
+			plugins: [pluginLineNumbers(), pluginLanguageLogo(), pluginLanguageBadge()],
+		});
+		const { renderedGroupAst } = await ec.render({
+			code: "#include <iostream>\nint main() {}",
+			language: "cpp",
+			meta: 'title="迭代器iterator"',
+		});
+		assert.ok(select("figcaption .ec-lang-logo svg", renderedGroupAst));
+		assert.equal(select("figcaption .title", renderedGroupAst)?.children[0]?.value, "迭代器iterator");
+		assert.ok(select("pre .ln", renderedGroupAst));
+
+		const untitled = await ec.render({ code: "class Example {}", language: "java" });
+		assert.equal(select("figcaption .title", untitled.renderedGroupAst)?.children[0]?.value, "Java");
+
+		const frameless = await ec.render({ code: "int main() {}", language: "cpp", meta: 'frame="none"' });
+		assert.equal(select("figure.has-title", frameless.renderedGroupAst), undefined);
 	});
 });
 

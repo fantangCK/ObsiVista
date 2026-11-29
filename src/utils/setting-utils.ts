@@ -2,6 +2,7 @@ import { DARK_MODE, DEFAULT_THEME, LIGHT_MODE } from "@constants/constants";
 
 import { fullscreenWallpaperConfig, sakuraConfig, siteConfig } from "@/config";
 import type { LIGHT_DARK_MODE, WALLPAPER_MODE } from "@/types/config";
+import { expressiveCodeConfig } from "../config/expressiveCodeConfig";
 
 export function getDefaultHue(): number {
 	const fallback = "250";
@@ -45,7 +46,9 @@ export function applyThemeToDocument(theme: LIGHT_DARK_MODE) {
 	}
 
 	const needsThemeChange = currentIsDark !== targetIsDark;
-	const expectedTheme = targetIsDark ? "github-dark" : "github-light";
+	const expectedTheme = targetIsDark
+		? expressiveCodeConfig.darkTheme
+		: expressiveCodeConfig.lightTheme;
 	const needsCodeThemeUpdate = currentTheme !== expectedTheme;
 
 	if (!needsThemeChange && !needsCodeThemeUpdate) {
@@ -62,8 +65,7 @@ export function applyThemeToDocument(theme: LIGHT_DARK_MODE) {
 		}
 
 		if (needsCodeThemeUpdate) {
-			const expressiveTheme = targetIsDark ? "github-dark" : "github-light";
-			document.documentElement.setAttribute("data-theme", expressiveTheme);
+			document.documentElement.setAttribute("data-theme", expectedTheme);
 		}
 	};
 

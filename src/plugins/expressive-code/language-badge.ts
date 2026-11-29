@@ -1,64 +1,52 @@
-/**
- * Based on the discussion at https://github.com/expressive-code/expressive-code/issues/153#issuecomment-2282218684
- */
-import { definePlugin } from "@expressive-code/core";
+import { addClassName, h, select } from "@expressive-code/core/hast";
+import { definePlugin } from "astro-expressive-code";
+
+const languageLabels: Record<string, string> = {
+	c: "C",
+	cpp: "C++",
+	csharp: "C#",
+	java: "Java",
+	javascript: "JavaScript",
+	js: "JavaScript",
+	python: "Python",
+	py: "Python",
+	typescript: "TypeScript",
+	ts: "TypeScript",
+};
 
 export function pluginLanguageBadge() {
 	return definePlugin({
 		name: "Language Badge",
 		hooks: {
 			postprocessRenderedBlock: ({ codeBlock, renderData }) => {
-				// 把语言信息添加到 .frame 上
+				const frame = renderData.blockAst;
+				const header = select(".header", frame);
+				if (!header || codeBlock.props.frame === "none") return;
+
 				const language = codeBlock.language;
-				if (language && renderData.blockAst.properties) {
-					renderData.blockAst.properties["data-language"] = language;
+				const title = select(".title", header);
+				if (!title && (!language || /^(text|plaintext|txt)$/.test(language))) {
+					return;
+				}
+
+				const label = Object.hasOwn(languageLabels, language)
+					? languageLabels[language]
+					: language.toUpperCase();
+				if (!title) {
+					header.children.push(h("span.title", label));
+					addClassName(frame, "has-title");
+				} else if (title.children.length === 0 && label) {
+					title.children.push({ type: "text", value: label });
+				}
+
+				addClassName(header, "code-block-header");
+				const logo = select(".ec-lang-logo", frame);
+				if (logo) {
+					frame.children = frame.children.filter((child) => child !== logo);
+					logo.properties.ariaHidden = "true";
+					header.children.unshift(logo);
 				}
 			},
 		},
-		baseStyles: () => `
-      .frame[data-language]:not(.has-title):not(.is-terminal) {
-        position: relative;
-        
-        &::after {
-          position: absolute;
-          z-index: 2;
-          right: 0.5rem;
-          top: 0.5rem;
-          padding: 0.1rem 0.5rem;
-          content: attr(data-language);
-          font-family: var(
-            --ec-codeFontFml,
-            "JetBrains Mono Variable",
-            "JetBrains Mono",
-            ui-monospace,
-            SFMono-Regular,
-            Menlo,
-            Monaco,
-            Consolas,
-            "Liberation Mono",
-            "Courier New",
-            monospace
-          );
-          font-size: 0.75rem;
-          font-weight: bold;
-          text-transform: uppercase;
-          color: var(--btn-content);
-          background: var(--btn-regular-bg);
-          border-radius: 0.5rem;
-          pointer-events: none;
-          transition: opacity 0.3s;
-          opacity: 0;
-        }
-        
-        @media (hover: hover) {
-          &::after {
-            opacity: 1;
-          }
-          &:hover::after {
-            opacity: 0;
-          }
-        }
-      }
-    `,
 	});
 }

@@ -167,9 +167,6 @@ export default defineConfig({
 			plugins: [
 				pluginCollapsibleSections(),
 				pluginLineNumbers(),
-				...(expressiveCodeConfig.languageBadge.enable
-					? [pluginLanguageBadge()]
-					: []),
 				...(expressiveCodeConfig.languageLogo.enable
 					? [
 							pluginLanguageLogo({
@@ -178,6 +175,9 @@ export default defineConfig({
 									expressiveCodeConfig.languageLogo.excludedLangs ?? [],
 							}),
 						]
+					: []),
+				...(expressiveCodeConfig.languageBadge.enable
+					? [pluginLanguageBadge()]
 					: []),
 				pluginCustomCopyButton(),
 			],
@@ -192,23 +192,23 @@ export default defineConfig({
 				},
 			},
 			styleOverrides: {
-				codeBackground: "var(--codeblock-bg)",
-				borderRadius: "0.75rem",
-				borderColor: "none",
+				codeBackground: "var(--code-frame-bg)",
+				borderRadius: "0.5rem",
+				borderColor: "var(--code-frame-divider)",
 				codeFontSize: "0.875rem",
 				codeFontFamily:
-					"var(--font-jetbrains-mono, ui-monospace), SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace",
-				codeLineHeight: "1.5rem",
+					"var(--font-jetbrains-mono, 'JetBrains Mono'), 'IBM Plex Mono', SFMono-Regular, Consolas, monospace",
+				codeLineHeight: "1.6",
+				codePaddingBlock: "0.65rem",
+				gutterForeground: "var(--code-frame-line-number)",
 				frames: {
-					editorBackground: "var(--codeblock-bg)",
-					terminalBackground: "var(--codeblock-bg)",
-					terminalTitlebarBackground: "var(--codeblock-bg)",
-					editorTabBarBackground: "var(--codeblock-bg)",
-					editorActiveTabBackground: "none",
-					editorActiveTabIndicatorBottomColor: "var(--primary)",
-					editorActiveTabIndicatorTopColor: "none",
-					editorTabBarBorderBottomColor: "var(--codeblock-bg)",
-					terminalTitlebarBorderBottomColor: "none",
+					editorBackground: "var(--code-frame-bg)",
+					terminalBackground: "var(--code-frame-bg)",
+					terminalTitlebarBackground: "var(--code-frame-bg)",
+					editorTabBarBackground: "var(--code-frame-bg)",
+					editorActiveTabForeground: "var(--code-frame-title)",
+					terminalTitlebarForeground: "var(--code-frame-title)",
+					terminalTitlebarBorderBottomColor: "var(--code-frame-divider)",
 				},
 				textMarkers: {
 					delHue: 0,
