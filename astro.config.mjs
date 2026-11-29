@@ -9,7 +9,6 @@ import tailwindcss from "@tailwindcss/vite";
 import { defineConfig, fontProviders } from "astro/config";
 import expressiveCode from "astro-expressive-code";
 import icon from "astro-icon";
-import { pluginLanguageLogo } from "ec-lang-logo";
 import "katex/dist/contrib/mhchem.mjs";
 import { oddmisc } from "oddmisc/astro";
 import rehypeAutolinkHeadings from "rehype-autolink-headings";
@@ -167,17 +166,8 @@ export default defineConfig({
 			plugins: [
 				pluginCollapsibleSections(),
 				pluginLineNumbers(),
-				...(expressiveCodeConfig.languageLogo.enable
-					? [
-							pluginLanguageLogo({
-								color: expressiveCodeConfig.languageLogo.color ?? "mono",
-								excludedLangs:
-									expressiveCodeConfig.languageLogo.excludedLangs ?? [],
-							}),
-						]
-					: []),
 				...(expressiveCodeConfig.languageBadge.enable
-					? [pluginLanguageBadge()]
+					? [pluginLanguageBadge(expressiveCodeConfig.languageLogo)]
 					: []),
 				pluginCustomCopyButton(),
 			],

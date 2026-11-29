@@ -68,9 +68,6 @@ importers:
       dayjs:
         specifier: ^1.11.21
         version: 1.11.21
-      ec-lang-logo:
-        specifier: ^1.0.5
-        version: 1.0.5(@expressive-code/core@0.44.1)
       github-slugger:
         specifier: ^2.0.0
         version: 2.0.0
@@ -161,6 +158,12 @@ importers:
       sharp:
         specifier: ^0.35.3
         version: 0.35.3(@types/node@26.1.1)
+      shiki:
+        specifier: 4.6.0
+        version: 4.6.0
+      simple-icons:
+        specifier: 16.27.1
+        version: 16.27.1
       stylus:
         specifier: ^0.64.0
         version: 0.64.0(supports-color@7.2.0)
@@ -3102,11 +3105,6 @@ packages:
 
   eastasianwidth@0.2.0:
     resolution: {integrity: sha512-I88TYZWc9XiYHRQ4/3c5rjjfgkjhLyW2luGIheGERbNQ6OY7yTybanSpDXZa8y7VUP9YmDcYa+eyq4ca7iLqWA==}
-
-  ec-lang-logo@1.0.5:
-    resolution: {integrity: sha512-sVtaIyeaaefRp+GzYqPbyjIILNgW/QV5O3hWtrVoluwhT+2frV9sXLmPRb32bKQH6lkkgooEypfGGdYKmIK1KQ==}
-    peerDependencies:
-      '@expressive-code/core': ^0.41.3
 
   ejs@3.1.10:
     resolution: {integrity: sha512-UeJmFfOrAQS8OJWPZ4qtgHyWExa088/MtK5UEyoJGFH67cDEXkZSviOiKRCZ4Xij0zxI3JECgYs3oKx+AizQBA==}
@@ -8913,11 +8911,6 @@ snapshots:
   duplexer@0.1.2: {}
 
   eastasianwidth@0.2.0: {}
-
-  ec-lang-logo@1.0.5(@expressive-code/core@0.44.1):
-    dependencies:
-      '@expressive-code/core': 0.44.1
-      simple-icons: 16.27.1
 
   ejs@3.1.10:
     dependencies:

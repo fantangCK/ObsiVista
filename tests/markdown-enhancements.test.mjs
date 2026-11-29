@@ -6,7 +6,6 @@ import { fileURLToPath } from "node:url";
 import { pluginLineNumbers } from "@expressive-code/plugin-line-numbers";
 import { createRenderer } from "astro-expressive-code";
 import { select } from "astro-expressive-code/hast";
-import { pluginLanguageLogo } from "ec-lang-logo";
 import katex from "katex";
 import "katex/dist/contrib/mhchem.mjs";
 
@@ -63,7 +62,7 @@ describe("Automatic code block collapse", () => {
 describe("Code block title bars", () => {
 	it("places the C++ icon next to the note title and keeps line numbers", async () => {
 		const { ec } = await createRenderer({
-			plugins: [pluginLineNumbers(), pluginLanguageLogo(), pluginLanguageBadge()],
+			plugins: [pluginLineNumbers(), pluginLanguageBadge()],
 		});
 		const { renderedGroupAst } = await ec.render({
 			code: "#include <iostream>\nint main() {}",
@@ -79,6 +78,30 @@ describe("Code block title bars", () => {
 
 		const frameless = await ec.render({ code: "int main() {}", language: "cpp", meta: 'frame="none"' });
 		assert.equal(select("figure.has-title", frameless.renderedGroupAst), undefined);
+	});
+
+	it("recognizes aliases and provides a generic icon when a language has no logo", async () => {
+		const { ec } = await createRenderer({
+			plugins: [pluginLanguageBadge()],
+			logger: { warn() {} },
+		});
+		for (const [language, code, title] of [
+			["pwsh", "Get-ChildItem | Where-Object { $_.Name }", "PowerShell"],
+			["tfvars", 'name = "site"', "Terraform"],
+			["dotnet", 'string name = "site";', "C#"],
+		]) {
+			const { renderedGroupAst } = await ec.render({ code, language });
+			assert.equal(select("figcaption .title", renderedGroupAst)?.children[0]?.value, title);
+			assert.ok(select("figcaption .ec-lang-logo svg", renderedGroupAst));
+			assert.ok(select("pre .code span[style]", renderedGroupAst));
+		}
+
+		const unknown = await ec.render({ code: "literal <code>", language: "custom-format" });
+		assert.equal(select("figcaption .title", unknown.renderedGroupAst)?.children[0]?.value, "custom-format");
+		assert.ok(select("figcaption .ec-lang-logo--generic", unknown.renderedGroupAst));
+
+		const plain = await ec.render({ code: "plain text", language: "text" });
+		assert.equal(select("figure.has-title", plain.renderedGroupAst), undefined);
 	});
 });
 

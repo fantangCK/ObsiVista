@@ -78,6 +78,7 @@
   padding: 0.4rem 5.75rem 0.4rem 1rem;
   border: 1px solid var(--code-frame-divider);
   background: var(--code-frame-bg);
+  color: var(--code-frame-title);
 }
 
 .expressive-code .frame:is(.has-title, .is-terminal) > .header.code-block-header::before,
