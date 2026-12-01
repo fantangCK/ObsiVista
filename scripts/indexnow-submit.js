@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { parse } from "node-html-parser";
 import { loadEnv } from "./load-env.js";
 
 const __filename = fileURLToPath(import.meta.url);
@@ -8,25 +9,16 @@ const __dirname = path.dirname(__filename);
 
 loadEnv();
 
-// 从 sitemap 文件中解析 URL 列表
-function parseSitemap(sitemapPath) {
-	const sitemapContent = fs.readFileSync(sitemapPath, "utf-8");
-
-	// 使用正则表达式提取 URL
-	const urlMatches = sitemapContent.match(/<loc>(.*?)<\/loc>/g);
-
-	if (!urlMatches) {
-		console.error("❌ No URLs found in sitemap");
-		return [];
+// Discover published pages from their Open Graph URLs.
+function collectPageUrls(distDir) {
+	const urls = new Set();
+	for (const file of fs.globSync("**/*.html", { cwd: distDir })) {
+		if (file === "404.html") continue;
+		const html = fs.readFileSync(path.join(distDir, file), "utf8");
+		const url = parse(html).querySelector('meta[property="og:url"]')?.getAttribute("content");
+		if (url) urls.add(url);
 	}
-
-	const urls = urlMatches.map((match) => {
-		const url = match.replace(/<loc>|<\/loc>/g, "").trim();
-		return url;
-	});
-
-	console.log(`✓ Parsed ${urls.length} URLs from sitemap`);
-	return urls;
+	return [...urls];
 }
 
 // 提交 URL 到 Bing IndexNow API
@@ -133,10 +125,10 @@ async function main() {
 
 	// 构建输出目录路径
 	const distDir = path.join(__dirname, "../dist");
-	const sitemapPath = path.join(distDir, "sitemap-0.xml");
+	const homePage = path.join(distDir, "index.html");
 
-	if (!fs.existsSync(sitemapPath)) {
-		console.error(`❌ Sitemap file not found: ${sitemapPath}`);
+	if (!fs.existsSync(homePage)) {
+		console.error(`❌ Homepage file not found: ${homePage}`);
 		console.error(
 			"   Please ensure the project is built before running this script",
 		);
@@ -144,8 +136,7 @@ async function main() {
 	}
 
 	try {
-		// 解析 sitemap 获取 URL 列表
-		const urls = parseSitemap(sitemapPath);
+		const urls = collectPageUrls(distDir);
 
 		if (urls.length === 0) {
 			console.log("⚠ No URLs found in sitemap, skipping submission");

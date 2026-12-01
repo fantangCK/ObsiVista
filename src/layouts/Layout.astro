@@ -7,7 +7,7 @@ import MusicPlayer from "@components/widgets/music-player/MusicPlayer.svelte";
 import CodeGroupManager from "@/components/features/markdown/CodeGroupManager.astro";
 import DiagramManager from "@/components/features/markdown/DiagramManager.astro";
 import MermaidManager from "@/components/features/markdown/MermaidManager.astro";
-import { pioConfig, profileConfig, siteConfig } from "@/config";
+import { pioConfig, siteConfig } from "@/config";
 import { resolveFontMode } from "@/utils/fontMode";
 
 import { BANNER_HEIGHT, BANNER_HEIGHT_EXTEND, BANNER_HEIGHT_HOME, PAGE_WIDTH } from "../constants/constants";
@@ -211,12 +211,6 @@ const bannerOffset =
 			}}
 		></style>
 
-		<link
-			rel="alternate"
-			type="application/rss+xml"
-			title={profileConfig.name}
-			href={`${Astro.site}rss.xml`}
-		/>
 	</head>
 	<body
 		class="min-h-screen"
