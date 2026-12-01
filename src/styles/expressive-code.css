@@ -115,9 +115,15 @@
   height: 100%;
 }
 
-.expressive-code .code-block-header .ec-lang-logo[title="C++"] svg {
+.expressive-code .code-block-header .ec-lang-logo--header-icon {
   width: 1.75rem;
   height: 1.75rem;
+  flex-basis: 1.75rem;
+}
+
+:root:not(.dark) .expressive-code .code-block-header .ec-lang-logo--header-icon[title="YAML"] svg,
+:root:not(.dark) .expressive-code .code-block-header .ec-lang-logo--header-icon[title^="JSON"] svg {
+  filter: drop-shadow(0 0 0.6px #725d19);
 }
 
 .expressive-code .frame:has(> .code-block-header) .copy-btn {

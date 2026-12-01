@@ -80,6 +80,22 @@ describe("Code block title bars", () => {
 
 		const untitled = await ec.render({ code: "class Example {}", language: "java" });
 		assert.equal(select("figcaption .title", untitled.renderedGroupAst)?.children[0]?.value, "Java");
+		assert.equal(select("figcaption .ec-lang-logo svg", untitled.renderedGroupAst)?.properties.fill, "#5382A1");
+		assert.ok(select('figcaption svg path[fill="#E76F00"]', untitled.renderedGroupAst));
+
+		for (const [aliases, color] of [
+			[["yaml", "yml"], "#FFE885"],
+			[["js", "javascript"], "#F5DE19"],
+			[["ts", "typescript"], "#3178C6"],
+			[["py", "python"], "#387EB8"],
+			[["bash", "shell"], "#3E6DBF"],
+			[["json", "jsonc"], "#F5DE19"],
+		]) {
+			for (const language of aliases) {
+				const { renderedGroupAst } = await ec.render({ language, code: "sample" });
+				assert.equal(select("figcaption .ec-lang-logo--header-icon svg", renderedGroupAst)?.properties.fill, color);
+			}
+		}
 
 		const frameless = await ec.render({ code: "int main() {}", language: "cpp", meta: 'frame="none"' });
 		assert.equal(select("figure.has-title", frameless.renderedGroupAst), undefined);
