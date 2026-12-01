@@ -36,56 +36,39 @@ if (footerConfig.enable) {
 }
 ---
 
-<!--<div class="border-t border-[var(--primary)] mx-16 border-dashed py-8 max-w-[var(--page-width)] flex flex-col items-center justify-center px-6">-->
-<div
-	class="transition border-t border-black/10 dark:border-white/15 my-10 border-dashed mx-32"
->
-</div>
-<!--<div class="transition bg-[oklch(92%_0.01_var(--hue))] dark:bg-black rounded-2xl py-8 mt-4 mb-8 flex flex-col items-center justify-center px-6">-->
-<div
-	class="transition border-dashed border-[oklch(85%_0.01_var(--hue))] dark:border-white/15 rounded-2xl mb-12 flex flex-col items-center justify-center px-6"
->
-	<div class="transition text-50 text-sm text-center">
-		{customFooterHtml && <div class="mb-2" set:html={customFooterHtml} />}
+<footer class="site-footer text-75" aria-label="网站页脚">
+	<nav aria-label="订阅和站点地图">
+		<a href={url("rss/")}>RSS</a>
+		<a href={url("atom/")}>Atom</a>
+		<a href={url("sitemap-index.xml")}>站点地图</a>
+	</nav>
+	{customFooterHtml && <div class="registration" set:html={customFooterHtml} />}
+	<p class="credits">© {currentYear} {profileConfig.name}
+		<span aria-hidden="true">·</span>
+		<a href="https://astro.build">Astro</a>
+		<a href="https://github.com/LyraVoid/Mizuki">Mizuki</a>
+		<a href="https://github.com/CuteLeaf/Firefly">Firefly</a>
+	</p>
+</footer>
 
-		<div class="mb-2">
-			&copy; <span id="copyright-year">{currentYear}</span>
-			{profileConfig.name}. All Rights Reserved. /
-			<a
-				class="transition link text-[var(--primary)] font-medium"
-				href={url("rss/")}
-				onclick={`event.preventDefault(); navigateToPage('${url("rss/")}')`}
-				>RSS</a
-			> /
-			<a
-				class="transition link text-[var(--primary)] font-medium"
-				href={url("atom/")}
-				onclick={`event.preventDefault(); navigateToPage('${url("atom/")}')`}
-				>Atom</a
-			> /
-			<a
-				class="transition link text-[var(--primary)] font-medium"
-				target="_blank"
-				href={url("sitemap-index.xml")}>Sitemap</a
-			>
-		</div>
-
-		<div>
-			Powered by
-			<a
-				class="transition link text-[var(--primary)] font-medium"
-				target="_blank"
-				href="https://astro.build">Astro</a
-			> &
-			<a
-				class="transition link text-[var(--primary)] font-medium"
-				target="_blank"
-				href="https://github.com/LyraVoid/Mizuki">Mizuki</a
-			>&nbsp; Version <a
-				class="transition link text-[var(--primary)] font-medium"
-				target="_blank"
-				href="https://github.com/LyraVoid/Mizuki">9.0</a
-			>
-		</div>
-	</div>
-</div>
+<style>
+	.site-footer {
+		margin: 2.5rem .75rem 0;
+		padding: 1.75rem .5rem max(2.5rem, env(safe-area-inset-bottom));
+		border-top: 1px solid var(--line-divider);
+		display: grid;
+		gap: .9rem;
+		text-align: center;
+		font-size: .875rem;
+	}
+	nav, .credits {
+		display: flex;
+		justify-content: center;
+		flex-wrap: wrap;
+		gap: .45rem 1rem;
+	}
+	@media (max-width: 480px) {
+		.registration :global(div) { flex-direction: column; align-items: center; }
+	}
+	.registration :global(a:hover), .site-footer a:hover { color: var(--primary); }
+</style>

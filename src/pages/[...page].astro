@@ -31,6 +31,7 @@ const len = page?.data.length ?? 0;
 <MainGridLayout>
     <h1 class="sr-only">{page && page.currentPage > 1 ? `第 ${page.currentPage} 页 · ${siteConfig.title}` : siteConfig.title}</h1>
     {showCategoryBar && <CategoryBar />}
+    {page && <h2 class="mb-3 text-xl font-semibold text-90">文章</h2>}
     {page ? <PostPage page={page} /> : <p class="card-base p-8">暂无公开文章。</p>}
     {page && page.total > page.size && (
         <Pagination class="mx-auto onload-animation" page={page}

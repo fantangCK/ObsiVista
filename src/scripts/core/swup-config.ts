@@ -8,9 +8,7 @@ import { expressiveCodeConfig } from "../../config/expressiveCodeConfig";
 import { DEFAULT_THEME } from "../../constants/constants";
 
 // Banner 高度常量
-export const BANNER_HEIGHT = 35;
-export const BANNER_HEIGHT_EXTEND = 30;
-export const BANNER_HEIGHT_HOME = BANNER_HEIGHT + BANNER_HEIGHT_EXTEND;
+export { BANNER_HEIGHT, BANNER_HEIGHT_EXTEND, BANNER_HEIGHT_HOME } from "../../constants/constants";
 
 // 选择器配置
 export const SWUP_SELECTORS = {

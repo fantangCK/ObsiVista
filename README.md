@@ -65,7 +65,7 @@ pnpm sync --publisher "E:/path/to/export"
 pnpm build
 ```
 
-导入结果写入 `published-plugin/`，可审阅后提交。常用的 Dataview 文件夹列表在构建前生成为站内链接，可折叠的 Admonition 保持折叠交互，Auto Card Link 保留标题、摘要、来源和缩略图。Excalidraw 支持同名 PNG。DataviewJS 和其他未支持的查询可以由插件先生成静态结果。
+导入结果写入 `published-plugin/`，可审阅后提交。常用的 Dataview 文件夹列表在构建前生成为站内链接，可折叠的 Admonition 保持折叠交互，Auto Card Link 保留标题、摘要、来源和缩略图。Mermaid 围栏代码会渲染成图表。可用 `![[架构.drawio]]` 或 `![[流程.excalidraw]]` 引用同名的 `架构.drawio.png` 或 `流程.excalidraw.png`，导出图放在发布流程可访问的附件目录中。仓库文章的 `plantuml` 围栏由配置的 PlantUML 服务生成图像，Vault 中的 PlantUML 可先导出图片再嵌入。DataviewJS 和其他未支持的查询可以由插件先生成静态结果。
 
 ## 自建网站的静态部署
 

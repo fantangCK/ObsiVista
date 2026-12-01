@@ -6,6 +6,7 @@
 import {
 	BANNER_HEIGHT,
 	BANNER_HEIGHT_HOME,
+	BANNER_HEIGHT_EXTEND,
 	SCROLL_CONFIG,
 	SWUP_SELECTORS,
 } from "../core/swup-config";
@@ -216,7 +217,7 @@ export class BackToTopHandler {
 		// 计算 --banner-height-extend
 		// 需要是 4 的倍数以避免模糊文本
 		let offset = Math.floor(
-			window.innerHeight * (30 / 100), // BANNER_HEIGHT_EXTEND
+			window.innerHeight * (BANNER_HEIGHT_EXTEND / 100),
 		);
 		offset = offset - (offset % 4);
 		document.documentElement.style.setProperty(

@@ -349,7 +349,7 @@ export async function readVault(
 			: { data: {}, content: raw };
 		if (
 			data["excalidraw-plugin"] !== undefined ||
-			/\.excalidraw\.md$/i.test(source)
+			/\.(?:excalidraw|drawio)\.md$/i.test(source)
 		)
 			continue;
 		const isPublishable = options.publisher
@@ -820,7 +820,7 @@ export async function readVault(
 				const embed = /^!\[\[([^\]|]+)(?:\|[^\]]*)?\]\]$/.exec(
 					node.children[0].value,
 				);
-				if (embed && /\.excalidraw(?:\.md)?$/i.test(embed[1])) {
+				if (embed && /\.(?:excalidraw|drawio)(?:\.md)?$/i.test(embed[1])) {
 					const exported = `${embed[1].replace(/\.md$/i, "")}.png`;
 					const url = await asset(exported, note);
 					if (url)

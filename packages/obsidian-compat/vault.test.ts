@@ -177,3 +177,29 @@ test("renders common Dataview list queries as static note links", async (t) => {
 	assert.match(index, /\/posts\/1-%E7%A5%9E%E7%BB%8F%E7%BD%91%E7%BB%9C\//);
 	assert.doesNotMatch(index, /不应出现|needs-export/);
 });
+
+test("publishes draw.io and Excalidraw PNG previews through the attachment boundary", async (t) => {
+	const vault = await mkdtemp(join(tmpdir(), "obsivista-diagram-previews-"));
+	t.after(() => rm(vault, { recursive: true, force: true }));
+	for (const folder of ["Blog", "Attachments", "Private"]) {
+		await mkdir(join(vault, folder));
+	}
+	await writeFile(join(vault, "Blog/Diagrams.md"), [
+		"![[Architecture.drawio]]",
+		"![[Flow.excalidraw.md]]",
+		"![[Private/Hidden.drawio]]",
+	].join("\n\n"));
+	await writeFile(join(vault, "Blog/Flow.excalidraw.md"), "excalidraw source");
+	await writeFile(join(vault, "Attachments/Architecture.drawio"), "raw drawio source");
+	await writeFile(join(vault, "Attachments/Architecture.drawio.png"), "drawio preview");
+	await writeFile(join(vault, "Attachments/Flow.excalidraw.png"), "excalidraw preview");
+	await writeFile(join(vault, "Private/Hidden.drawio.png"), "private preview");
+	const snapshot = await readVault(vault, undefined, undefined, { allNotes: true });
+	assert.equal(snapshot.posts.size, 1);
+	const [article] = snapshot.posts.values();
+	assert.match(article, /Architecture\.drawio.*vault-assets/);
+	assert.match(article, /Flow\.excalidraw.*vault-assets/);
+	assert.doesNotMatch(article, /Hidden|source/);
+	assert.equal(snapshot.assets.size, 2);
+	assert.ok(snapshot.issues.some(({ code }) => code === "unavailable-asset"));
+});
