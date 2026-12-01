@@ -55,7 +55,7 @@ const visibleTags = (tags ?? []).map((tag) => tag.trim()).filter(Boolean);
 	]}
 	style={style}
 >
-	<div class="flex flex-col md:flex-row">
+	<div class="flex flex-col">
 		<div class="min-w-0 flex-1 px-5 py-5 md:px-7 md:py-6">
 			<div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-50">
 				<time datetime={publishedText}>{publishedText}</time>
@@ -112,15 +112,15 @@ const visibleTags = (tags ?? []).map((tag) => tag.trim()).filter(Boolean);
 				<a
 					href={url}
 					aria-label={title}
-					class="block shrink-0 overflow-hidden border-t border-(--line-divider) md:w-44 md:border-t-0 md:border-l lg:w-48"
+					class="order-first block shrink-0 overflow-hidden border-b border-(--line-divider)"
 				>
 					<Image
 						src={coverSrc}
 						basePath={cover.basePath}
 						alt=""
-						class="aspect-[16/9] h-full w-full object-cover transition duration-300 hover:scale-[1.02] md:aspect-auto"
-						widths={[200, 400]}
-						sizes="(max-width: 768px) 100vw, 12rem"
+						class="aspect-[2/1] w-full object-cover transition duration-300 hover:scale-[1.02]"
+						widths={[400, 800]}
+						sizes="(max-width: 768px) 100vw, 32rem"
 					/>
 				</a>
 			)

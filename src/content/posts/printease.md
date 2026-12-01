@@ -7,6 +7,7 @@ description: "一次打印下单涉及文件转换、逐文件计价、支付确
 permalink: /blog/printease/
 category: 项目复盘
 tags: [PrintEase, uni-app, NestJS, Python]
+image: /assets/images/printease-paper.webp
 pinned: true
 ---
 

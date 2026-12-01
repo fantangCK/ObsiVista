@@ -9,7 +9,7 @@ import { siteConfig } from "../config";
 import { PAGE_SIZE } from "../constants/constants";
 import { getSortedPosts } from "../utils/content-utils";
 import { initPostIdMap } from "../utils/permalink-utils";
-import { getPostUrl } from "../utils/url-utils";
+import { getPostUrl, url } from "../utils/url-utils";
 
 const showCategoryBar = siteConfig.postListLayout.categoryBar?.enable ?? false;
 
@@ -68,9 +68,13 @@ const indexes = topics.flatMap((topic) => {
 <MainGridLayout>
 	{isFirstPage && (
 		<section class="mb-8 border-b border-(--line-divider) pb-8 onload-animation">
-			<div class="max-w-3xl">
-				<h1 class="home-title text-4xl md:text-5xl font-bold tracking-tight text-90">{siteConfig.title}</h1>
-				<p class="mt-4 text-base md:text-lg leading-8 text-75">{siteConfig.subtitle}</p>
+			<div class="home-hero">
+                <img src={url("/assets/images/contours.webp")} alt="" width="1500" height="580" fetchpriority="high" />
+                <div class="home-copy">
+				<h1 class="home-title text-4xl md:text-5xl font-bold tracking-tight text-white">{siteConfig.title}</h1>
+				<p class="mt-4 text-base md:text-lg leading-8 text-white/85">{siteConfig.subtitle}</p>
+                    <a class="project-link" href={url("/blog/printease/")}>查看 PrintEase 项目 <span aria-hidden="true">↗</span></a>
+                </div>
 			</div>
 			{indexes.length > 0 && <div class="mt-8">
 				<h2 class="mb-3 text-sm font-semibold text-75">笔记索引</h2>
@@ -102,6 +106,37 @@ const indexes = topics.flatMap((topic) => {
 </MainGridLayout>
 
 <style>
+    .home-hero {
+        position: relative;
+        isolation: isolate;
+        overflow: hidden;
+        display: flex;
+        align-items: end;
+        min-height: clamp(17rem, 32vw, 27rem);
+        padding: clamp(1.5rem, 5vw, 4rem);
+        border-radius: var(--radius-large);
+        background: #0c1b24;
+    }
+    .home-hero img, .home-hero::after {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        z-index: -2;
+    }
+    .home-hero::after {
+        content: "";
+        z-index: -1;
+        background: linear-gradient(78deg, #09151ef2, transparent 90%);
+    }
+    .project-link {
+        display: inline-block;
+        margin-top: 1.3rem;
+        padding-bottom: .25rem;
+        border-bottom: 1px solid currentColor;
+        color: #b5e5dc;
+    }
 	.home-title {
 		font-family: "Noto Serif SC", "Songti SC", SimSun, serif;
 	}
