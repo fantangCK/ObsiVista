@@ -69,13 +69,14 @@
   --code-frame-line-number: #a5adce;
 }
 
-.expressive-code .frame:is(.has-title, .is-terminal) > .header.code-block-header {
+.expressive-code > figure.frame:is(.has-title, .is-terminal) > .header.code-block-header {
   display: flex;
   justify-content: flex-start;
   align-items: center;
   gap: 0.85rem;
   min-height: 2.75rem;
-  padding: 0.4rem 5.75rem 0.4rem 1rem;
+  padding-block: 0.4rem;
+  padding-inline: 1rem 5.75rem;
   border: 1px solid var(--code-frame-divider);
   background: var(--code-frame-bg);
   color: var(--code-frame-title);
