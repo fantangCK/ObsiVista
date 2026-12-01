@@ -115,8 +115,9 @@
   height: 100%;
 }
 
-:root.dark .expressive-code .code-block-header svg[fill="#00599C" i] {
-  fill: #ca9acc;
+.expressive-code .code-block-header .ec-lang-logo[title="C++"] svg {
+  width: 1.75rem;
+  height: 1.75rem;
 }
 
 .expressive-code .frame:has(> .code-block-header) .copy-btn {

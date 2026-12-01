@@ -69,9 +69,14 @@ describe("Code block title bars", () => {
 			language: "cpp",
 			meta: 'title="迭代器iterator"',
 		});
-		assert.ok(select("figcaption .ec-lang-logo svg", renderedGroupAst));
+		const cppIcon = select("figcaption .ec-lang-logo svg", renderedGroupAst);
+		assert.equal(cppIcon?.properties.viewBox, "0 0 32 32");
+		assert.equal(cppIcon?.properties.fill, "#984C93");
 		assert.equal(select("figcaption .title", renderedGroupAst)?.children[0]?.value, "迭代器iterator");
 		assert.ok(select("pre .ln", renderedGroupAst));
+
+		const alias = await ec.render({ code: "int main() {}", language: "c++" });
+		assert.deepEqual(select("figcaption .ec-lang-logo svg", alias.renderedGroupAst), cppIcon);
 
 		const untitled = await ec.render({ code: "class Example {}", language: "java" });
 		assert.equal(select("figcaption .title", untitled.renderedGroupAst)?.children[0]?.value, "Java");
