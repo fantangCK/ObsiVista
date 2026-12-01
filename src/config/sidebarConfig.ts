@@ -99,7 +99,7 @@ export const sidebarLayoutConfig: SidebarLayoutConfig = {
 
 	// 侧栏组件布局配置
 	components: {
-		left: ["categories", "card-toc"],
+		left: ["profile", "categories", "card-toc"],
 		right: [],
 		drawer: ["profile", "categories", "tags"],
 	},

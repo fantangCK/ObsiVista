@@ -6,7 +6,7 @@ import RightSideBar from "@components/layout/RightSideBar.astro";
 import FullscreenWallpaper from "@components/misc/FullscreenWallpaper.astro";
 import IconifyLoader from "@components/misc/IconifyLoader.astro";
 import Footer from "@components/organisms/footer/Footer.astro";
-import Navbar from "@components/organisms/navigation/Navbar.astro";
+import HeaderTopRow from "@components/layout/HeaderTopRow.astro";
 import SideBar from "@components/widgets/sidebar/SideBar.astro";
 import type { MarkdownHeading } from "astro";
 import { Icon } from "astro-icon/components";
@@ -135,18 +135,7 @@ const defaultPostListLayout = siteConfig.postListLayout?.defaultMode || "list";
 
 	<!-- Navbar -->
 	<slot slot="head" name="head" />
-	<div
-		id="top-row"
-		class="z-50 pointer-events-none relative transition-all duration-700 max-w-(--layout-page-width) px-0 md:px-4 mx-auto"
-		class:list={[""]}
-	>
-		<div
-			id="navbar-wrapper"
-			class="pointer-events-auto sticky top-0 transition-all"
-		>
-			<Navbar />
-		</div>
-	</div>
+	<HeaderTopRow navbarMode="static" navbarWidthFull={false} />
 
 	<!-- Banner 组件 -->
 	<Banner
@@ -158,11 +147,12 @@ const defaultPostListLayout = siteConfig.postListLayout?.defaultMode || "list";
 
 	<!-- Main content -->
 	<div
-		class={`absolute w-full z-30 pointer-events-none ${mobileNonHomeBannerClass ? "mobile-main-no-banner" : ""} ${siteConfig.wallpaperMode.defaultMode === "none" ? "no-banner-layout" : ""} ${transparentClass}`}
+		id="content-panel"
+		class={`content-panel absolute w-full z-30 pointer-events-none ${mobileNonHomeBannerClass ? "mobile-main-no-banner" : ""} ${siteConfig.wallpaperMode.defaultMode === "none" ? "no-banner-layout" : ""} ${transparentClass}`}
 		style={`top: ${finalMainPanelTop}`}
 	>
 		<!-- The pointer-events-none here prevent blocking the click event of the TOC -->
-		<div class="relative max-w-(--layout-page-width) mx-auto pointer-events-auto">
+		<div id="content-panel-inner" class="relative w-full xl:w-[92vw] max-w-(--layout-page-width) mx-auto pointer-events-auto">
 			<div
 				id="main-grid"
 				class={`transition duration-700 w-full left-0 right-0 grid ${gridCols} grid-rows-none md:grid-rows-[auto] mx-auto gap-4 px-2 md:px-4 ${!mobileShowSidebar || !hasMobileDrawerComponents ? "mobile-no-sidebar" : ""} ${hasRightSidebarComponents ? "mobile-both-sidebar" : ""}`}
@@ -253,20 +243,10 @@ const defaultPostListLayout = siteConfig.postListLayout?.defaultMode || "list";
 						>
 						</div>
 						<slot />
-						<div
-							class="footer col-span-full onload-animation hidden lg:block"
-						>
-							<Footer />
-						</div>
-					</div>
-				</main>
-
-				<div
-					class="footer col-span-full onload-animation block lg:hidden"
-				>
-					<Footer />
-				</div>
-			</div>
+                    </div>
+                </main>
+            </div>
+            <Footer />
 
 			<FloatingControls headings={headings} />
 		</div>

@@ -8,7 +8,14 @@ This project includes portions adapted from the following open-source project.
 - License: MIT License
 - Usage: Markdown code groups, Wiki Link processing, PlantUML rendering and related interaction/styles were adapted and modified for Mizuki.
 
+The public site also uses the Firefly header, main grid structure, paginated homepage, and post card markup and responsive styles, adapted to the existing Obsidian content and cover loaders.
+
 The affected files are:
+
+- `src/components/layout/HeaderTopRow.astro`
+- `src/layouts/MainGridLayout.astro`
+- `src/pages/[...page].astro`
+- `src/components/features/posts/PostCard.astro`
 
 - `src/components/features/markdown/CodeGroupManager.astro`
 - `src/components/features/markdown/DiagramManager.astro`
