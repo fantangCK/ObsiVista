@@ -81,13 +81,15 @@ Blog Publisher 导入预期内容位于 `Blog/`、附件位于 `Attachments/`，
 
 项目仓库的默认地址为 `https://<用户名>.github.io/<仓库名>/`。如果仓库命名为 `<用户名>.github.io`，地址使用域名根路径。工作流从仓库名称推导对应的 Astro 基础路径。
 
-### 使用自定义域名构建
+### 自定义域名与备案
 
-把实际访问地址传给 `build:domain`。可以部署到域名根目录，也可以挂载到子目录。
+`pnpm build` 默认隐藏 ICP 和公安备案。`-beian` 在全站页脚显示 `src/FooterConfig.html` 中配置的备案信息，自建站点可以先替换成自己的备案号。`-domain` 接受域名或完整 HTTPS 地址，也可以指定子目录。
 
 ```sh
-pnpm build:domain https://notes.example.com/
-pnpm build:domain https://example.com/notes/
+pnpm build
+pnpm build -beian
+pnpm build -domain notes.example.com
+pnpm build -beian -domain https://example.com/notes/
 ```
 
 每条命令都会为对应地址重新生成 `dist/`。将目录中的文件按原结构上传到静态托管服务，并挂载到传入的路径。域名解析和 HTTPS 证书由托管服务配置。

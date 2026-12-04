@@ -95,7 +95,7 @@ const packageConfig = JSON.parse(
 );
 
 describe("Global style loading regressions", () => {
-	it("loads shared styles from the root layout and verifies the build output", () => {
+	it("loads shared styles from the root layout and verifies the build output", async () => {
 		for (const stylesheet of [
 			"variables.styl",
 			"banner.css",
@@ -112,8 +112,14 @@ describe("Global style loading regressions", () => {
 			mainStyles,
 			/@import\s+["']\.\/(?:banner|transition)\.css/,
 		);
+		assert.equal(packageConfig.scripts.build, "node scripts/build.mjs");
+		const buildScript = await readFile(
+			new URL("../scripts/build.mjs", import.meta.url),
+			"utf8",
+		);
+		assert.match(buildScript, /pnpm run build:static/);
 		assert.match(
-			packageConfig.scripts.build,
+			packageConfig.scripts["build:static"],
 			/node scripts\/check-global-style-loading\.mjs/,
 		);
 	});
