@@ -7,6 +7,7 @@
 
 import ViewportImage from "@components/atoms/Image/ViewportImage.astro";
 import TypewriterText from "@components/atoms/typewriter-text/TypewriterText.astro";
+import OceanBanner from "./OceanBanner.astro";
 import { Icon } from "astro-icon/components";
 import { siteConfig } from "../../config";
 import { BANNER_HEIGHT_EXTEND } from "../../constants/constants";
@@ -53,6 +54,12 @@ const mobileImages = normalizeToArray(bannerImages.mobile).filter(Boolean);
 const isCarouselEnabled =
 	siteConfig.banner.carousel?.enable &&
 	(desktopImages.length > 1 || mobileImages.length > 1);
+const useOcean =
+	!isCarouselEnabled &&
+	desktopImages.length === 1 &&
+	mobileImages.length === 1 &&
+	desktopImages[0] === "/assets/images/contours.webp" &&
+	mobileImages[0] === desktopImages[0];
 
 // 轮播间隔最小 1.5 秒，防止 setInterval 卡顿
 const carouselIntervalMs = Math.max(
@@ -82,7 +89,7 @@ const bannerFormats = getImageFormats();
 	class={`absolute z-10 w-full transition duration-700 overflow-hidden ${mobileNonHomeBannerClass}`}
 	style={`top: -${BANNER_HEIGHT_EXTEND}vh`}
 >
-	{isCarouselEnabled ? (
+	{useOcean ? <OceanBanner /> : isCarouselEnabled ? (
 		/* 轮播图模式：Ken Burns + Crossfade */
 		<div
 			id="banner-carousel"

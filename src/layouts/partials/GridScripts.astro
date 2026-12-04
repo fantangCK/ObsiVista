@@ -95,7 +95,7 @@ const {
 
 		const isMobile = window.innerWidth < 1280;
 		const isHomePage =
-			window.location.pathname === "/" || window.location.pathname === "";
+			document.getElementById("page-overlay-data")?.dataset.isHome === "true";
 
 		mainContent.classList.remove("mobile-main-no-banner", "no-banner-layout");
 		mainContent.style.removeProperty("min-height");

@@ -982,3 +982,44 @@ html.is-page-transitioning .banner-page-overlay {
   filter: none !important;
   transition: none !important;
 }
+/* The same water texture continues under the fading horizon and down the page. */
+:root {
+  --ocean-texture-opacity: 0.23;
+}
+
+:root.dark {
+  --ocean-texture-opacity: 0.14;
+}
+
+body:not(.wallpaper-transparent, .fullscreen-banner) {
+  isolation: isolate;
+}
+
+body:not(.wallpaper-transparent, .fullscreen-banner)::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: var(--ocean-texture) center /
+    clamp(580px, 70vw, 940px) auto repeat;
+  opacity: var(--ocean-texture-opacity);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  body:not(.wallpaper-transparent, .fullscreen-banner)::before {
+    animation: ocean-caustics-drift 38s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes ocean-caustics-drift {
+  0% {
+    transform: translate(-2%, -2%) scale(1.12);
+  }
+  50% {
+    transform: translate(1%, 2%) scale(1.17);
+  }
+  100% {
+    transform: translate(3%, -1%) scale(1.13);
+  }
+}

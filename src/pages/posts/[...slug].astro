@@ -17,6 +17,7 @@ import License from "@components/misc/License.astro";
 import Markdown from "@components/misc/Markdown.astro";
 import MainGridLayout from "@layouts/MainGridLayout.astro";
 import { getRelatedPosts, getSortedPosts } from "@utils/content-utils";
+import NotebookDirectories from "@components/features/posts/NotebookDirectories.astro";
 import { hasCustomPermalink, initPostIdMap } from "@utils/permalink-utils";
 import { getPostPublicDescription } from "@utils/post-card-content";
 import { resolvePostCoverSource } from "@utils/post-cover-source";
@@ -261,6 +262,7 @@ const jsonLd = {
 				</div>
 			</div>
 
+			<NotebookDirectories entry={entry} />
 			<!-- title -->
 			<div class="relative onload-animation">
 				<div

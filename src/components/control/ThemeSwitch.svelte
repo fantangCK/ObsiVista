@@ -1,10 +1,13 @@
 <script lang="ts">
 import { DARK_MODE, DEFAULT_THEME, LIGHT_MODE } from "@constants/constants";
-import Icon from "@iconify/svelte";
+import Icon, { type IconifyIcon } from "@iconify/svelte";
 import { getStoredTheme, setTheme } from "@utils/setting-utils";
 import { onMount } from "svelte";
 
 import type { LIGHT_DARK_MODE } from "@/types/config.ts";
+
+const { lightIcon, darkIcon }: { lightIcon: IconifyIcon; darkIcon: IconifyIcon } =
+	$props();
 
 const seq: LIGHT_DARK_MODE[] = [LIGHT_MODE, DARK_MODE];
 let mode: LIGHT_DARK_MODE = $state(DEFAULT_THEME);
@@ -90,7 +93,7 @@ function toggleScheme() {
 		class:rotate-180={mode !== LIGHT_MODE}
 	>
 		<Icon
-			icon="material-symbols:wb-sunny-outline-rounded"
+			icon={lightIcon}
 			class="text-[1.25rem]"
 		></Icon>
 	</div>
@@ -100,7 +103,7 @@ function toggleScheme() {
 		class:rotate-180={mode !== DARK_MODE}
 	>
 		<Icon
-			icon="material-symbols:dark-mode-outline-rounded"
+			icon={darkIcon}
 			class="text-[1.25rem]"
 		></Icon>
 	</div>

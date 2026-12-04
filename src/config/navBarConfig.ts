@@ -5,8 +5,8 @@ export const navBarConfig: NavBarConfig = {
 	links: [
 		LinkPreset.Home,
 		{
-			name: "项目经验",
-			url: "/blog/printease/",
+			name: "项目",
+			url: "/#projects",
 			icon: "material-symbols:work-outline",
 		},
 		LinkPreset.Archive,

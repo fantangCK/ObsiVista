@@ -100,10 +100,18 @@ const publishedText = formatDateToYYYYMMDD(published, _publishedDateOnly);
 	}
 	@media (min-width: 768px) {
 		.post-card-featured { grid-column: 1 / -1; }
-		:global(.grid-mode) .post-card-featured {
+		.post-card-featured {
 			display: grid;
 			grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
 			align-items: center;
+		}
+		.post-card-featured .post-cover {
+			align-self: stretch;
+			aspect-ratio: auto;
+			min-height: clamp(12rem, 19vw, 19rem);
+		}
+		.post-card-featured .post-title {
+			font-size: clamp(1.4rem, 2.5vw, 2.1rem);
 		}
 	}
 </style>

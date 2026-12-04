@@ -1,0 +1,97 @@
+---
+import type { CollectionEntry } from "astro:content";
+import { getSortedPosts } from "@/utils/content-utils";
+import { getPostUrl, getPostUrlBySlug } from "@/utils/url-utils";
+
+interface Props {
+	entry?: CollectionEntry<"posts">;
+	publishedSite?: string;
+}
+
+const { entry, publishedSite } = Astro.props;
+const posts = await getSortedPosts();
+const topics = [
+	{ id: "cpp-目录", label: "Cpp目录" },
+	{ id: "java-目录", label: "Java目录" },
+	{ id: "games-目录", label: "GAMES目录" },
+	{ id: "人工智能-目录", label: "人工智能目录" },
+	{ id: "帮助-目录", label: "帮助文档" },
+];
+const topicOrder = topics.map(({ id }) => id);
+const topicPosition = new Map(topicOrder.map((id, index) => [id, index]));
+const directories = posts.filter(
+	({ data }) => data.title.endsWith("目录") && !data.encrypted && !data.draft,
+).sort(
+	(a, b) => (topicPosition.get(a.id) ?? topicOrder.length) -
+		(topicPosition.get(b.id) ?? topicOrder.length),
+);
+
+function normalizePath(path: string) {
+	try {
+		return decodeURIComponent(path.split(/[?#]/, 1)[0]).replace(/\/+$/, "");
+	} catch {
+		return "";
+	}
+}
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+const entryPaths = entry
+	? [getPostUrl(entry), getPostUrlBySlug(entry.id)].map((path) => normalizePath(path.slice(base.length)))
+	: [];
+const localLinks = directories
+	.filter((directory) => {
+		if (!entry) return true;
+		if (directory.id === entry.id) return false;
+		// Published directories list notes as root-relative Markdown links.
+		const destinations = directory.body?.matchAll(/(?<!!)\[[^\]\n]+\]\((\/(?!\/)[^\s)]+)\)/g) ?? [];
+		return Array.from(destinations).some(([, path]) => entryPaths.includes(normalizePath(path)));
+	})
+	.map((directory) => ({
+		id: directory.id,
+		label: directory.id === "帮助-目录" ? "帮助文档" :
+			directory.data.title.replace(/[-–—]\s*目录$/, "目录"),
+		href: getPostUrl(directory),
+	}));
+const links = publishedSite && !entry
+	? [
+		...topics.map(({ id, label }) => ({
+			label,
+			href: localLinks.find((link) => link.id === id)?.href ??
+				new URL(`/posts/${encodeURIComponent(id)}/`, publishedSite).href,
+		})),
+		...localLinks.filter(({ id }) => !topicPosition.has(id)),
+	]
+	: localLinks;
+---
+
+{links.length > 0 && (entry ? (
+	<nav aria-label="所属专题目录" class="mb-4 flex flex-wrap gap-2">
+		{links.map(({ href, label }) => (
+			<a class="directory-link" href={href}><span aria-hidden="true">←</span> 返回 {label}</a>
+		))}
+	</nav>
+) : (
+	<nav aria-labelledby="notebook-directories" class="card-base mb-4 px-4 py-4">
+		<h2 id="notebook-directories" class="mb-2 text-lg font-semibold text-90">专题目录</h2>
+		<ul class="m-0 flex list-none flex-wrap gap-2 p-0">
+			{links.map(({ href, label }) => <li><a class="directory-link" href={href}>{label}</a></li>)}
+		</ul>
+	</nav>
+))}
+
+<style>
+	.directory-link {
+		display: inline-flex;
+		align-items: center;
+		gap: .4rem;
+		padding: .4rem .75rem;
+		border-radius: .5rem;
+		background: var(--btn-regular-bg);
+		color: var(--btn-content);
+		font-size: .875rem;
+		font-weight: 600;
+	}
+	.directory-link:hover {
+		background: var(--btn-regular-bg-hover);
+	}
+</style>

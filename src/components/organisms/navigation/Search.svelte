@@ -1,12 +1,15 @@
 <script lang="ts">
 import I18nKey from "@i18n/i18nKey";
 import { i18n } from "@i18n/translation";
-import Icon from "@iconify/svelte";
+import Icon, { type IconifyIcon } from "@iconify/svelte";
 import { navigateToPage } from "@utils/navigation-utils";
 import { url } from "@utils/url-utils";
 import { onDestroy, onMount } from "svelte";
 
 import type { SearchResult } from "@/global";
+
+const { searchIcon, resultIcon }: { searchIcon: IconifyIcon; resultIcon: IconifyIcon } =
+	$props();
 
 let keywordDesktop = $state("");
 let keywordMobile = $state("");
@@ -268,7 +271,7 @@ onDestroy(() => {
 		}}
 	>
 		<Icon
-			icon="material-symbols:search"
+			icon={searchIcon}
 			class="absolute text-[1.25rem] pointer-events-none {isDesktopSearchExpanded
 				? 'left-3'
 				: 'left-1/2 -translate-x-1/2'} transition top-1/2 -translate-y-1/2 {isDesktopSearchExpanded
@@ -302,7 +305,7 @@ onDestroy(() => {
 	id="search-switch"
 	class="btn-plain scale-animation lg:hidden! rounded-lg w-11 h-11 active:scale-90"
 >
-	<Icon icon="material-symbols:search" class="text-[1.25rem]"></Icon>
+	<Icon icon={searchIcon} class="text-[1.25rem]"></Icon>
 </button>
 
 <!-- search panel -->
@@ -319,7 +322,7 @@ onDestroy(() => {
   "
 	>
 		<Icon
-			icon="material-symbols:search"
+			icon={searchIcon}
 			class="absolute text-[1.25rem] pointer-events-none ml-3 transition my-auto text-black/30 dark:text-white/30"
 		></Icon>
 		<input
@@ -341,7 +344,7 @@ onDestroy(() => {
 				class="transition text-90 inline-flex font-bold group-hover:text-(--primary)"
 			>
 				{item.meta.title}<Icon
-					icon="fa7-solid:chevron-right"
+					icon={resultIcon}
 					class="transition text-[0.75rem] translate-x-1 my-auto text-(--primary)"
 				></Icon>
 			</div>

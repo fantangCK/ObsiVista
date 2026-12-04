@@ -1,0 +1,205 @@
+<ocean-banner aria-hidden="true">
+	<canvas></canvas>
+</ocean-banner>
+
+<script>
+	const rows = 34;
+	const columns = 84;
+	const frameInterval = 1000 / 30;
+
+	function smoothNoise(position: number, seed: number) {
+		const index = Math.floor(position);
+		const fraction = position - index;
+		const blend = fraction * fraction * (3 - 2 * fraction);
+		const start = Math.sin(index * 127.1 + seed * 311.7) * 43758.5453;
+		const end = Math.sin((index + 1) * 127.1 + seed * 311.7) * 43758.5453;
+		return (start - Math.floor(start)) * (1 - blend) + (end - Math.floor(end)) * blend - 0.5;
+	}
+
+	// Wendland C2, a compact-support kernel used in SPH. Only nearby
+	// surface samples receive the pointer displacement.
+	function wendland(distance: number) {
+		const support = Math.max(0, 1 - distance);
+		return support ** 4 * (1 + 4 * distance);
+	}
+
+	class OceanBanner extends HTMLElement {
+		private cleanup?: () => void;
+
+		connectedCallback() {
+			const canvas = this.querySelector("canvas");
+			const context = canvas?.getContext("2d", { alpha: false });
+			if (!canvas || !context) return;
+
+			const motion = matchMedia("(prefers-reduced-motion: reduce)");
+			const events = new AbortController();
+			const options = { signal: events.signal };
+			const surface = new Float32Array(rows * (columns + 1));
+			const water = Array.from({ length: rows - 1 }, (_, row) => {
+				const depth = row / (rows - 1);
+				return `hsl(${193 - depth * 17} 48% ${14 + depth * 11 + Math.sin(row * 0.78) * 2.5}%)`;
+			});
+			let width = 0;
+			let height = 0;
+			let frame = 0;
+			let previous = 0;
+			let time = 0;
+			let visible = false;
+			let pointerX = 0.5;
+			let pointerY = 0.5;
+			let targetX = pointerX;
+			let targetY = pointerY;
+			let strength = 0;
+			let targetStrength = 0;
+			let shade: CanvasGradient;
+
+			const draw = () => {
+				if (!width || !height) return;
+				context.fillStyle = "#0c202b";
+				context.fillRect(0, 0, width, height);
+				for (let row = 0; row < rows; row++) {
+					const depth = row / (rows - 1);
+					for (let column = 0; column <= columns; column++) {
+						const x = column / columns;
+						const drift = x * 4.9 - time * 0.24;
+						const swell = Math.sin(drift * 1.5 + depth * 8.8) * 0.10;
+						const crossSwell = Math.sin(x * 11 - depth * 10 + time * 0.43) * 0.045;
+						const chop = smoothNoise(drift + depth * 5, 13) * 0.074;
+						const ripples = smoothNoise(x * 18 - time * 0.48 - depth * 10, 29) * 0.026;
+						const texture = smoothNoise(x * 43 + depth * 15 + time * 0.67, 47) * 0.009;
+						const level = 0.22 + depth ** 1.34 * 1.04 + swell + crossSwell + chop + ripples + texture;
+						const distance = Math.hypot((x - pointerX) / 0.22, (level - pointerY) / 0.42);
+						const wake = strength * wendland(distance) * 0.047;
+						surface[row * (columns + 1) + column] = (level - wake) * height;
+					}
+				}
+
+				for (let row = 0; row < rows - 1; row++) {
+					const offset = row * (columns + 1);
+					const next = offset + columns + 1;
+					context.beginPath();
+					context.moveTo(0, surface[offset]);
+					for (let column = 1; column <= columns; column++) {
+						context.lineTo(column / columns * width, surface[offset + column]);
+					}
+					for (let column = columns; column >= 0; column--) {
+						context.lineTo(column / columns * width, surface[next + column] + 1);
+					}
+					context.closePath();
+					context.fillStyle = water[row];
+					context.fill();
+					if (row % 4 === 1) {
+						context.beginPath();
+						context.moveTo(0, surface[offset]);
+						for (let column = 1; column <= columns; column++) {
+							context.lineTo(column / columns * width, surface[offset + column]);
+						}
+						context.strokeStyle = "rgba(126, 210, 192, 0.17)";
+						context.stroke();
+					}
+				}
+
+				context.fillStyle = shade;
+				context.fillRect(0, 0, width, height);
+			};
+
+			const animate = (now: number) => {
+				frame = requestAnimationFrame(animate);
+				const elapsed = previous ? now - previous : frameInterval;
+				if (elapsed < frameInterval - 1) return;
+				previous = now;
+				const step = Math.min(elapsed, 50) / 1000;
+				const easing = 1 - Math.exp(-step * 4);
+				time += step;
+				pointerX += (targetX - pointerX) * easing;
+				pointerY += (targetY - pointerY) * easing;
+				strength += (targetStrength - strength) * easing;
+				draw();
+			};
+
+			const syncMotion = () => {
+				cancelAnimationFrame(frame);
+				previous = 0;
+				if (motion.matches) {
+					time = 0;
+					strength = 0;
+					targetStrength = 0;
+					draw();
+				} else if (visible && !document.hidden) {
+					frame = requestAnimationFrame(animate);
+				}
+			};
+
+			const resize = new ResizeObserver(([entry]) => {
+				width = entry.contentRect.width;
+				height = entry.contentRect.height;
+				if (!width || !height) return;
+				const ratio = Math.min(devicePixelRatio, 1.5, 2000 / width);
+				canvas.width = Math.round(width * ratio);
+				canvas.height = Math.round(height * ratio);
+				context.setTransform(ratio, 0, 0, ratio, 0, 0);
+				shade = context.createLinearGradient(0, 0, 0, height);
+				shade.addColorStop(0, "rgba(7, 17, 24, 0.36)");
+				shade.addColorStop(0.45, "rgba(7, 17, 24, 0.27)");
+				shade.addColorStop(1, "rgba(7, 17, 24, 0.08)");
+				draw();
+			});
+			const intersection = new IntersectionObserver(([entry]) => {
+				visible = entry.isIntersecting;
+				syncMotion();
+			});
+			resize.observe(this);
+			intersection.observe(this);
+			motion.addEventListener("change", syncMotion, options);
+			document.addEventListener("visibilitychange", syncMotion, options);
+
+			this.parentElement?.addEventListener("pointermove", (event) => {
+				if (event.pointerType !== "mouse" || motion.matches) return;
+				const bounds = this.getBoundingClientRect();
+				if (!bounds.width || !bounds.height) return;
+				targetX = (event.clientX - bounds.left) / bounds.width;
+				targetY = (event.clientY - bounds.top) / bounds.height;
+				targetStrength = 1;
+			}, options);
+			this.parentElement?.addEventListener("pointerleave", () => {
+				targetStrength = 0;
+			}, options);
+
+			this.cleanup = () => {
+				events.abort();
+				resize.disconnect();
+				intersection.disconnect();
+				cancelAnimationFrame(frame);
+			};
+		}
+
+		disconnectedCallback() {
+			this.cleanup?.();
+		}
+	}
+
+	if (!customElements.get("ocean-banner")) {
+		customElements.define("ocean-banner", OceanBanner);
+	}
+</script>
+
+<style>
+	ocean-banner {
+		display: block;
+		width: 100%;
+		height: 100%;
+		pointer-events: none;
+		background: linear-gradient(158deg, #0c202b 25%, #12313c 60%, #1c514f);
+		mask-image: linear-gradient(to bottom, #000 0 67%, rgb(0 0 0 / 82%) 78%, transparent 100%);
+	}
+
+	canvas {
+		display: block;
+		width: 100%;
+		height: 100%;
+	}
+
+	:global(html:not(.dark)) canvas {
+		filter: brightness(1.16) saturate(0.84);
+	}
+</style>

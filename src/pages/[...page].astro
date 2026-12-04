@@ -1,6 +1,8 @@
 ---
 import Pagination from "@components/control/Pagination.astro";
 import CategoryBar from "@components/features/posts/CategoryBar.astro";
+import NotebookDirectories from "@components/features/posts/NotebookDirectories.astro";
+import PostCard from "@components/features/posts/PostCard.astro";
 import PostPage from "@components/features/posts/PostPage.astro";
 import MainGridLayout from "@layouts/MainGridLayout.astro";
 import type { GetStaticPaths } from "astro";
@@ -16,23 +18,47 @@ export const getStaticPaths = (async ({ paginate }) => {
 	const allBlogPosts = await getSortedPosts();
 	// 初始化文章 ID 映射（用于 permalink 功能）
 	initPostIdMap(allBlogPosts);
-	if (!allBlogPosts.length) return [{ params: { page: undefined }, props: { page: null } }];
-	return paginate(allBlogPosts, { pageSize: PAGE_SIZE }).map(({ params, props }) => ({
+	const featured = allBlogPosts.filter(({ data }) => data.pinned);
+	const articles = allBlogPosts.filter(
+		({ data }) => !data.pinned && !data.title.endsWith("目录"),
+	);
+	if (!articles.length) {
+		return [{ params: { page: undefined }, props: { page: null, featured } }];
+	}
+	return paginate(articles, { pageSize: PAGE_SIZE }).map(({ params, props }) => ({
 		params: { page: params.page ? "page/".concat(params.page) : undefined },
-		props,
+		props: { ...props, featured: params.page ? [] : featured },
 	}));
 }) satisfies GetStaticPaths;
 // https://github.com/withastro/astro/issues/6507#issuecomment-1489916992
 
-const { page } = Astro.props;
+const { page, featured } = Astro.props;
+const publishedSite = Astro.site?.origin === "https://fantangck.github.io"
+	? "https://fantangck.top/"
+	: undefined;
 
 const len = page?.data.length ?? 0;
 ---
 <MainGridLayout>
     <h1 class="sr-only">{page && page.currentPage > 1 ? `第 ${page.currentPage} 页 · ${siteConfig.title}` : siteConfig.title}</h1>
+    {(!page || page.currentPage === 1) && (
+        <section id="projects" aria-labelledby="projects-heading" class="mb-5 scroll-mt-24">
+            <h2 id="projects-heading" class="mb-3 text-xl font-semibold text-90">项目</h2>
+            <div class="grid gap-4">
+                {featured.map((entry) => <PostCard entry={entry} />)}
+            </div>
+            {featured.length === 0 && <p class="text-75">暂无置顶项目。</p>}
+        </section>
+    )}
+    {(!page || page.currentPage === 1) && <NotebookDirectories publishedSite={publishedSite} />}
     {showCategoryBar && <CategoryBar />}
-    {page && <h2 class="mb-3 text-xl font-semibold text-90">文章</h2>}
-    {page ? <PostPage page={page} /> : <p class="card-base p-8">暂无公开文章。</p>}
+    {(page || publishedSite) && <h2 class="mb-3 text-xl font-semibold text-90">文章</h2>}
+    {page && <PostPage page={page} />}
+    {!page && publishedSite && (
+        <a class="card-base block p-4 text-(--primary) hover:underline" href={new URL("archive/", publishedSite).href}>
+            浏览方糖小记的文章归档
+        </a>
+    )}
     {page && page.total > page.size && (
         <Pagination class="mx-auto onload-animation" page={page}
             style={`animation-delay: calc(var(--content-delay) + ${len * 50}ms)`} />
