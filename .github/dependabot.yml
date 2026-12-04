@@ -18,5 +18,8 @@ updates:
     pull-request-branch-name:
       separator: "-"
     ignore:
+      # rehype-katex 7 and the mhchem extension must share KaTeX 0.16.
+      - dependency-name: "katex"
+        versions: [">= 0.17.0"]
       - dependency-name: "*"
         update-types: ["version-update:semver-major"]

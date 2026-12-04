@@ -15,6 +15,7 @@ import {
 	injectPlantUMLTheme,
 	plantUMLUrl,
 } from "../src/plugins/plantuml-encoder.mjs";
+import { rehypeContentLinks } from "../src/plugins/rehype-content-links.mjs";
 import {
 	parseMarkdownImageAlt,
 	rehypeMarkdownImages,
@@ -28,6 +29,36 @@ import {
 	shouldAutoCollapse,
 } from "../src/scripts/code-collapse.js";
 import { matchesNoReferrerDomain } from "../src/utils/image-referrer.ts";
+
+describe("Markdown paths on GitHub Pages", () => {
+	it("prefixes local links and attachments while preserving external URLs", () => {
+		const siteBasePath = "/ObsiVista";
+		const options = { siteBasePath, siteUrl: "https://fantangck.github.io/" };
+		const link = {
+			type: "element",
+			tagName: "a",
+			properties: { href: "/posts/note/#heading" },
+		};
+		const attachment = {
+			type: "element",
+			tagName: "img",
+			properties: { src: "/vault-assets/image.png" },
+		};
+		const external = {
+			type: "element",
+			tagName: "a",
+			properties: { href: "//example.com/file" },
+		};
+		const tree = { type: "root", children: [link, attachment, external] };
+
+		rehypeContentLinks(options)(tree);
+		rehypeMarkdownImages(options)(tree);
+
+		assert.equal(link.properties.href, "/ObsiVista/posts/note/#heading");
+		assert.equal(attachment.properties.src, "/ObsiVista/vault-assets/image.png");
+		assert.equal(external.properties.href, "//example.com/file");
+	});
+});
 
 describe("KaTeX mhchem integration", () => {
 	it("uses one KaTeX version and renders chemical equations", () => {

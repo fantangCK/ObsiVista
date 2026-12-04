@@ -95,6 +95,16 @@ function onlyImageChild(node) {
 function enhanceImage(image, ancestors, options) {
 	image.properties ??= {};
 	const properties = image.properties;
+	const src = properties.src;
+	if (
+		options.siteBasePath &&
+		typeof src === "string" &&
+		src.startsWith("/") &&
+		!src.startsWith("//") &&
+		!src.startsWith(`${options.siteBasePath}/`)
+	) {
+		properties.src = `${options.siteBasePath}${src}`;
+	}
 	properties.loading ??= "lazy";
 	properties.decoding ??= "async";
 
@@ -167,6 +177,7 @@ function transformChildren(parent, ancestors, options) {
  */
 export function rehypeMarkdownImages(options = {}) {
 	const normalizedOptions = {
+		siteBasePath: options.siteBasePath ?? "",
 		noReferrerDomains: Array.isArray(options.noReferrerDomains)
 			? options.noReferrerDomains
 			: [],

@@ -7,6 +7,7 @@ const projectRoot = path.resolve(
 	"..",
 );
 const distDirectory = path.join(projectRoot, "dist");
+const siteBasePath = (process.env.SITE_BASE_PATH || "/").replace(/\/$/, "");
 
 function getAttribute(tag, name) {
 	const match = tag.match(
@@ -44,9 +45,12 @@ async function loadPageStyles(htmlPath) {
 				return "";
 			}
 
+			const localPath = pathname.startsWith(`${siteBasePath}/`)
+				? pathname.slice(siteBasePath.length)
+				: pathname;
 			const assetPath = path.resolve(
 				distDirectory,
-				pathname.startsWith("/") ? pathname.slice(1) : pathname,
+				localPath.startsWith("/") ? localPath.slice(1) : localPath,
 			);
 			const relativePath = path.relative(distDirectory, assetPath);
 			if (relativePath.startsWith("..") || path.isAbsolute(relativePath)) {

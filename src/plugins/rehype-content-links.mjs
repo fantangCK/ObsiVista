@@ -17,6 +17,16 @@ function transformAnchor(node, options) {
 	const href = properties.href;
 	if (typeof href !== "string") return;
 
+	if (
+		options.siteBasePath &&
+		href.startsWith("/") &&
+		!href.startsWith("//") &&
+		href !== options.siteBasePath &&
+		!href.startsWith(`${options.siteBasePath}/`)
+	) {
+		properties.href = `${options.siteBasePath}${href}`;
+	}
+
 	const kind = classifyContentLink(href, {
 		siteUrl: options.siteUrl,
 		base: options.base,
@@ -64,6 +74,7 @@ export function rehypeContentLinks(options = {}) {
 	}
 	const normalizedOptions = {
 		siteUrl: options.siteUrl,
+		siteBasePath: options.siteBasePath ?? "",
 		base: options.base ?? options.siteUrl,
 		internalOrigins: options.internalOrigins ?? [],
 		target: options.target ?? "_blank",

@@ -46,6 +46,8 @@ import { remarkMermaid } from "./src/plugins/remark-mermaid.js";
 import { remarkPlantuml } from "./src/plugins/remark-plantuml.mjs";
 import { remarkWikiLink } from "./src/plugins/remark-wiki-link.mjs";
 
+const siteBasePath = (process.env.SITE_BASE_PATH || "/").replace(/\/$/, "");
+
 // https://astro.build/config
 export default defineConfig({
 	fonts: [
@@ -113,15 +115,15 @@ export default defineConfig({
 	],
 
 	site: siteConfig.siteURL,
-	base: "/",
+	base: siteBasePath || "/",
 	trailingSlash: "always",
 	compressHTML: true,
 
 	output: "static",
 	redirects: {
-		"/blog": "/",
-		"/blog/archives": "/archive/",
-		"/blog/tags": "/archive/",
+		"/blog": `${siteBasePath}/`,
+		"/blog/archives": `${siteBasePath}/archive/`,
+		"/blog/tags": `${siteBasePath}/archive/`,
 	},
 
 	image: {
@@ -247,14 +249,6 @@ export default defineConfig({
 			],
 			rehypePlugins: [
 				rehypeKatex,
-				[
-					rehypeContentLinks,
-					{
-						siteUrl: siteConfig.siteURL,
-						target: "_blank",
-						rel: ["nofollow", "noopener", "noreferrer"],
-					},
-				],
 				rehypeSlug,
 				...(expressiveCodeConfig.codeGroup.enable ? [rehypeCodeGroup] : []),
 				rehypeWrapTable,
@@ -317,10 +311,20 @@ export default defineConfig({
 				[
 					rehypeMarkdownImages,
 					{
+						siteBasePath,
 						noReferrerDomains:
 							siteConfig.imageOptimization?.noReferrerDomains ?? [],
 					},
 				],
+			[
+				rehypeContentLinks,
+				{
+					siteUrl: siteConfig.siteURL,
+					siteBasePath,
+					target: "_blank",
+					rel: ["nofollow", "noopener", "noreferrer"],
+				},
+			],
 			],
 		}),
 	},
