@@ -5,11 +5,12 @@ import * as path from "node:path";
 import { footerConfig, profileConfig } from "../../../config";
 import { url } from "../../../utils/url-utils";
 
+const { showRegistration = true } = Astro.props;
 const currentYear = new Date().getFullYear();
 
 // 页脚自定义内容逻辑
 let customFooterHtml = "";
-if (footerConfig.enable) {
+if (footerConfig.enable && showRegistration) {
 	// 优先使用 customHtml，如果为空则使用 FooterConfig.html 文件内容
 	if (footerConfig.customHtml && footerConfig.customHtml.trim() !== "") {
 		customFooterHtml = footerConfig.customHtml.trim();

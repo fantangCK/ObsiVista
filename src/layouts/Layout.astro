@@ -9,6 +9,7 @@ import DiagramManager from "@/components/features/markdown/DiagramManager.astro"
 import MermaidManager from "@/components/features/markdown/MermaidManager.astro";
 import { pioConfig, siteConfig } from "@/config";
 import { resolveFontMode } from "@/utils/fontMode";
+import { publicImageUrl } from "@/utils/image-source-utils";
 
 import { BANNER_HEIGHT, BANNER_HEIGHT_EXTEND, BANNER_HEIGHT_HOME, PAGE_WIDTH } from "../constants/constants";
 import "../styles/variables.styl";
@@ -120,9 +121,7 @@ if (siteConfig.generateOgImages && postSlug) {
 		: new URL(coverImage, Astro.site).toString();
 } else if (banner) {
 	// For others, use the first banner as OG image
-	ogImageUrl = banner.startsWith("http")
-		? banner
-		: new URL(banner, Astro.site).toString();
+	ogImageUrl = new URL(publicImageUrl(banner), Astro.site).toString();
 }
 
 // const siteLang = siteConfig.lang.replace('_', '-')

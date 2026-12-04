@@ -14,7 +14,7 @@ Mizuki 的 Apache-2.0、Fuwari 与 Firefly 的 MIT 授权以及第三方素材�
 
 ### 1. 下载项目并安装依赖
 
-需要 Node.js 22.19 或更新版本，以及 `package.json` 指定的 pnpm 版本。要在自己的 GitHub 账号下发布，可以先 fork 本仓库，再克隆你的 fork。接管站点前可以在 `src/config/siteConfig.ts`、`src/config/profileConfig.ts` 和 `src/FooterConfig.html` 中替换站点名称、作者信息和页脚，按需调整 `src/content/posts/` 中随仓库提供的文章。
+需要 Node.js 22.23.4 或更新版本，以及 `package.json` 指定的 pnpm 版本。要在自己的 GitHub 账号下发布，可以先 fork 本仓库，再克隆你的 fork。接管站点前可以在 `src/config/siteConfig.ts`、`src/config/profileConfig.ts` 和 `src/FooterConfig.html` 中替换站点名称、作者信息和页脚，按需调整 `src/content/posts/` 中随仓库提供的文章。
 
 ```sh
 git clone https://github.com/fantangCK/ObsiVista.git
@@ -81,7 +81,16 @@ Blog Publisher 导入预期内容位于 `Blog/`、附件位于 `Attachments/`，
 
 项目仓库的默认地址为 `https://<用户名>.github.io/<仓库名>/`。如果仓库命名为 `<用户名>.github.io`，地址使用域名根路径。工作流从仓库名称推导对应的 Astro 基础路径。
 
-也可以自建静态站点。在构建环境中设置 `SITE_URL` 为正式 HTTPS 域名，挂载到子目录时同时设置 `SITE_BASE_PATH`，例如 `/notes`。执行 `pnpm build` 后上传 `dist/` 中的文件和目录，保留目录结构。
+### 使用自定义域名构建
+
+把实际访问地址传给 `build:domain`。可以部署到域名根目录，也可以挂载到子目录。
+
+```sh
+pnpm build:domain https://notes.example.com/
+pnpm build:domain https://example.com/notes/
+```
+
+每条命令都会为对应地址重新生成 `dist/`。将目录中的文件按原结构上传到静态托管服务，并挂载到传入的路径。域名解析和 HTTPS 证书由托管服务配置。
 
 ## 本地开发
 

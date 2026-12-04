@@ -10,6 +10,7 @@ import TypewriterText from "@components/atoms/typewriter-text/TypewriterText.ast
 import { Icon } from "astro-icon/components";
 import { siteConfig } from "../../config";
 import { BANNER_HEIGHT_EXTEND } from "../../constants/constants";
+import { publicImageUrl } from "../../utils/image-source-utils";
 import { getImageFormats, getImageQuality } from "../../utils/image-utils";
 
 interface Props {
@@ -170,8 +171,8 @@ const bannerFormats = getImageFormats();
 			<script
 				is:inline
 				define:vars={{
-					desktopImages: bannerImages.desktop,
-					mobileImages: bannerImages.mobile,
+					desktopImages: desktopImages.map(publicImageUrl),
+					mobileImages: mobileImages.map(publicImageUrl),
 					position: siteConfig.banner.position,
 				}}
 			>

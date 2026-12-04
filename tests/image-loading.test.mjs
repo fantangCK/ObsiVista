@@ -48,6 +48,11 @@ const musicCoverSource = await readFile(
 );
 
 describe("Default image loading boundary", () => {
+	it("resolves both single-banner image lists against the site base", () => {
+		assert.match(bannerSource, /desktopImages: desktopImages\.map\(publicImageUrl\)/);
+		assert.match(bannerSource, /mobileImages: mobileImages\.map\(publicImageUrl\)/);
+	});
+
 	it("uses media-qualified responsive sources for the first banner", () => {
 		assert.match(bannerSource, /ViewportImage/);
 		assert.match(bannerSource, /media="\(max-width: 767px\)"/);
