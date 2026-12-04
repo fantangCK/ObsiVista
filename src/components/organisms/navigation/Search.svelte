@@ -272,7 +272,7 @@ onDestroy(() => {
 	>
 		<Icon
 			icon={searchIcon}
-			class="absolute text-[1.25rem] pointer-events-none {isDesktopSearchExpanded
+			class="absolute block size-[1.375rem] pointer-events-none {isDesktopSearchExpanded
 				? 'left-3'
 				: 'left-1/2 -translate-x-1/2'} transition top-1/2 -translate-y-1/2 {isDesktopSearchExpanded
 				? 'text-black/30 dark:text-white/30'
@@ -305,7 +305,7 @@ onDestroy(() => {
 	id="search-switch"
 	class="btn-plain scale-animation lg:hidden! rounded-lg w-11 h-11 active:scale-90"
 >
-	<Icon icon={searchIcon} class="text-[1.25rem]"></Icon>
+	<Icon icon={searchIcon} class="block size-[1.375rem]"></Icon>
 </button>
 
 <!-- search panel -->
@@ -323,7 +323,7 @@ onDestroy(() => {
 	>
 		<Icon
 			icon={searchIcon}
-			class="absolute text-[1.25rem] pointer-events-none ml-3 transition my-auto text-black/30 dark:text-white/30"
+			class="absolute block size-5 pointer-events-none ml-3 transition my-auto text-black/30 dark:text-white/30"
 		></Icon>
 		<input
 			placeholder={i18n(I18nKey.search)}

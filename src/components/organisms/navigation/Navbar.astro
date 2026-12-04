@@ -14,6 +14,10 @@ import DropdownMenu from "./DropdownMenu.astro";
 import NavMenuPanel from "./NavMenuPanel.astro";
 import Search from "./Search.svelte";
 
+function materialIcon(name: keyof typeof materialIcons) {
+	return { width: 24, height: 24, ...materialIcons[name] };
+}
+
 const className = Astro.props.class;
 
 // 获取导航栏透明模式配置
@@ -143,14 +147,14 @@ const iconWebpSrc = hasIconPngFallback
         </div>
         <div class="flex items-center gap-1">
             <div id="search-container">
-                <Search client:only="svelte" searchIcon={materialIcons.search} resultIcon={solidIcons["chevron-right"]} />
+                <Search client:only="svelte" searchIcon={materialIcon("search")} resultIcon={solidIcons["chevron-right"]} />
             </div>
             {/* 只在 sidebar 模式下显示移动端 TOC 按钮 */}
 			{siteConfig.toc.enable && siteConfig.toc.mobileTop && <MobileTOC client:only="svelte"></MobileTOC>}
             <button aria-label="Display Settings" class="btn-plain scale-animation rounded-lg h-11 w-11 active:scale-90" id="display-settings-switch">
-                <Icon name="material-symbols:palette-outline" class="text-[1.25rem]"></Icon>
+                <Icon name="material-symbols:palette-outline" class="block size-5"></Icon>
             </button>
-            <ThemeSwitch client:only="svelte" lightIcon={materialIcons["wb-sunny-outline-rounded"]} darkIcon={materialIcons["dark-mode-outline-rounded"]} />
+            <ThemeSwitch client:only="svelte" lightIcon={materialIcon("wb-sunny-outline-rounded")} darkIcon={materialIcon("dark-mode-outline-rounded")} />
             <button aria-label="Menu" name="Nav Menu" class="btn-plain scale-animation rounded-lg w-11 h-11 active:scale-90 md:!hidden" id="nav-menu-switch">
                 <Icon name="material-symbols:unfold-more" class="text-[1.25rem]"></Icon>
             </button>

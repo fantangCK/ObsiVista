@@ -11,6 +11,7 @@ import { siteConfig } from "../config";
 import { PAGE_SIZE } from "../constants/constants";
 import { getSortedPosts } from "../utils/content-utils";
 import { initPostIdMap } from "../utils/permalink-utils";
+import { url } from "../utils/url-utils";
 
 const showCategoryBar = siteConfig.postListLayout.categoryBar?.enable ?? false;
 
@@ -33,9 +34,6 @@ export const getStaticPaths = (async ({ paginate }) => {
 // https://github.com/withastro/astro/issues/6507#issuecomment-1489916992
 
 const { page, featured } = Astro.props;
-const publishedSite = Astro.site?.origin === "https://fantangck.github.io"
-	? "https://fantangck.top/"
-	: undefined;
 
 const len = page?.data.length ?? 0;
 ---
@@ -50,13 +48,12 @@ const len = page?.data.length ?? 0;
             {featured.length === 0 && <p class="text-75">暂无置顶项目。</p>}
         </section>
     )}
-    {(!page || page.currentPage === 1) && <NotebookDirectories publishedSite={publishedSite} />}
+    {(!page || page.currentPage === 1) && <NotebookDirectories />}
     {showCategoryBar && <CategoryBar />}
-    {(page || publishedSite) && <h2 class="mb-3 text-xl font-semibold text-90">文章</h2>}
-    {page && <PostPage page={page} />}
-    {!page && publishedSite && (
-        <a class="card-base block p-4 text-(--primary) hover:underline" href={new URL("archive/", publishedSite).href}>
-            浏览方糖小记的文章归档
+    <h2 class="mb-3 text-xl font-semibold text-90">文章</h2>
+    {page ? <PostPage page={page} /> : (
+        <a class="card-base block p-4 text-(--primary) hover:underline" href={url("/archive/")}>
+            浏览文章归档
         </a>
     )}
     {page && page.total > page.size && (

@@ -88,23 +88,23 @@ function toggleScheme() {
 	data-mode={mode}
 >
 	<div
-		class="absolute transition-all duration-300 ease-in-out"
+		class="pointer-events-none absolute inset-0 grid place-items-center transition-all duration-300 ease-in-out"
 		class:opacity-0={mode !== LIGHT_MODE}
 		class:rotate-180={mode !== LIGHT_MODE}
 	>
 		<Icon
 			icon={lightIcon}
-			class="text-[1.25rem]"
+			class="block size-[1.125rem]"
 		></Icon>
 	</div>
 	<div
-		class="absolute transition-all duration-300 ease-in-out"
+		class="pointer-events-none absolute inset-0 grid place-items-center transition-all duration-300 ease-in-out"
 		class:opacity-0={mode !== DARK_MODE}
 		class:rotate-180={mode !== DARK_MODE}
 	>
 		<Icon
 			icon={darkIcon}
-			class="text-[1.25rem]"
+			class="block size-[1.375rem]"
 		></Icon>
 	</div>
 </button>

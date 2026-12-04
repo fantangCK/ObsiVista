@@ -5,19 +5,11 @@ import { getPostUrl, getPostUrlBySlug } from "@/utils/url-utils";
 
 interface Props {
 	entry?: CollectionEntry<"posts">;
-	publishedSite?: string;
 }
 
-const { entry, publishedSite } = Astro.props;
+const { entry } = Astro.props;
 const posts = await getSortedPosts();
-const topics = [
-	{ id: "cpp-目录", label: "Cpp目录" },
-	{ id: "java-目录", label: "Java目录" },
-	{ id: "games-目录", label: "GAMES目录" },
-	{ id: "人工智能-目录", label: "人工智能目录" },
-	{ id: "帮助-目录", label: "帮助文档" },
-];
-const topicOrder = topics.map(({ id }) => id);
+const topicOrder = ["cpp-目录", "java-目录", "games-目录", "人工智能-目录", "帮助-目录"];
 const topicPosition = new Map(topicOrder.map((id, index) => [id, index]));
 const directories = posts.filter(
 	({ data }) => data.title.endsWith("目录") && !data.encrypted && !data.draft,
@@ -38,7 +30,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, "");
 const entryPaths = entry
 	? [getPostUrl(entry), getPostUrlBySlug(entry.id)].map((path) => normalizePath(path.slice(base.length)))
 	: [];
-const localLinks = directories
+const links = directories
 	.filter((directory) => {
 		if (!entry) return true;
 		if (directory.id === entry.id) return false;
@@ -47,21 +39,10 @@ const localLinks = directories
 		return Array.from(destinations).some(([, path]) => entryPaths.includes(normalizePath(path)));
 	})
 	.map((directory) => ({
-		id: directory.id,
 		label: directory.id === "帮助-目录" ? "帮助文档" :
 			directory.data.title.replace(/[-–—]\s*目录$/, "目录"),
 		href: getPostUrl(directory),
 	}));
-const links = publishedSite && !entry
-	? [
-		...topics.map(({ id, label }) => ({
-			label,
-			href: localLinks.find((link) => link.id === id)?.href ??
-				new URL(`/posts/${encodeURIComponent(id)}/`, publishedSite).href,
-		})),
-		...localLinks.filter(({ id }) => !topicPosition.has(id)),
-	]
-	: localLinks;
 ---
 
 {links.length > 0 && (entry ? (
